@@ -1,3 +1,5 @@
+import { withBase } from '@/lib/paths';
+
 export const site = {
   name: 'RAG-Ladder',
   repositoryPrivate: false,
@@ -8,6 +10,14 @@ export const site = {
   starCountFallback: null,
   localSetup: 'https://github.com/Shahid-Malek/rag-ladder#-run-it-locally',
   download: null,
+} as const;
+
+export const author = {
+  name: 'Shahid Malek',
+  linkedin: 'https://www.linkedin.com/in/shahidmalekai',
+  github: 'https://github.com/Shahid-Malek',
+  email: site.contact,
+  resume: withBase('/Shahid_Malek_AIML.pdf'),
 } as const;
 
 export const missingData = {

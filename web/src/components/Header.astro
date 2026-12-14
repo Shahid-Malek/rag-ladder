@@ -1,9 +1,15 @@
 ---
-import { site } from '@/data/site';
+import { author, site } from '@/data/site';
 import { withBase } from '@/lib/paths';
 import GitHubStars from './GitHubStars.astro';
 import SlidingToggle from './SlidingToggle.astro';
 const current = Astro.url.pathname;
+const byline = {
+  href: author.linkedin,
+  target: '_blank',
+  rel: 'noopener noreferrer',
+  'aria-label': `by ${author.name} on LinkedIn (opens in a new tab)`,
+};
 const links = [
   { href: '/', text: 'Overview' },
   { href: '/compare/', text: 'Compare' },
@@ -21,26 +27,31 @@ const links = [
   transition:animate="none"
 >
   <nav class="main-nav container" aria-label="Main navigation">
-    <a
-      class="wordmark animated-button"
-      href={withBase('/')}
-      aria-label={`${site.name} home`}
-    >
-      <svg
-        width="18"
-        height="26"
-        viewBox="0 0 21 26"
-        fill="none"
-        aria-hidden="true"
+    <div class="brand">
+      <a
+        class="wordmark animated-button"
+        href={withBase('/')}
+        aria-label={`${site.name} home`}
       >
-        <path
-          d="M3 2v22M18 2v22M3 6h15M3 13h15M3 20h15"
-          stroke="currentColor"
-          stroke-width="2"
-        />
-      </svg>
-      <span>RAG—Ladder</span>
-    </a>
+        <svg
+          width="18"
+          height="26"
+          viewBox="0 0 21 26"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M3 2v22M18 2v22M3 6h15M3 13h15M3 20h15"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+        </svg>
+        <span>RAG—Ladder</span>
+      </a>
+      <a class="byline" {...byline}>
+        by {author.name}
+      </a>
+    </div>
     <div class="desktop-links">
       <SlidingToggle label="Explore RAG-Ladder" class="header-toggle">
         {links.map((link, i) => (
@@ -77,6 +88,9 @@ const links = [
             {i === 6 && <small class="local-tag">Local only</small>}
           </a>
         ))}
+        <a data-option class="menu-byline" {...byline}>
+          by {author.name} <span aria-hidden="true">↗</span>
+        </a>
       </SlidingToggle>
     </details>
   </nav>
@@ -118,6 +132,30 @@ const links = [
     text-decoration: none;
     width: max-content;
     min-height: 44px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .byline {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    font-size: 12px;
+    color: var(--color-muted-foreground);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 250ms var(--ease-smooth);
+  }
+  .byline:hover {
+    color: var(--color-foreground);
+    text-decoration: underline;
+  }
+  .mobile-menu :global(.menu-byline) {
+    margin-top: 4px;
+    color: var(--color-muted-foreground);
   }
   .wordmark svg {
     color: var(--color-primary);
@@ -187,7 +225,8 @@ const links = [
       grid-template-columns: 1fr auto auto;
       padding: 8px 12px;
     }
-    .desktop-links {
+    .desktop-links,
+    .byline {
       display: none;
     }
     .mobile-menu {
