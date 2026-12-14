@@ -74,6 +74,7 @@ There is also a browser check of the locked demo, which needs Playwright and a r
 ```sh
 npm run build && npm run preview
 node tests/demo-lock.browser.mjs    # TEST_BASE_URL defaults to http://127.0.0.1:4321
+node tests/mobile-menu.browser.mjs  # mobile menu closes after an external link
 ```
 
 ## Credits

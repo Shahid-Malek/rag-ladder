@@ -39,7 +39,12 @@ document.addEventListener(
     const link = (event.target as HTMLElement).closest<HTMLAnchorElement>(
       '.site-header a[data-option]',
     );
-    if (!link || link.origin !== location.origin) return;
+    if (!link) return;
+    if (link.origin !== location.origin) {
+      // External links open a new tab, so no page load closes the menu.
+      link.closest('details')?.removeAttribute('open');
+      return;
+    }
     // Current-page links return to the top without starting another route swap.
     if (
       link.pathname === location.pathname &&
