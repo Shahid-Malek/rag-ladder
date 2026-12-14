@@ -67,6 +67,7 @@ Legacy short links (`/l1/`, `/l2/try/`, `/l3/run-locally/` and so on) redirect w
 - redirect, sitemap and header generation
 - the demo lock in both states
 - pipeline scroll planning
+- built-page copy, tech strip, author links and résumé path (`tests/p0.test.mjs` reads `dist/`, so run `npm run build` first)
 
 There is also a browser check of the locked demo, which needs Playwright and a running preview:
 

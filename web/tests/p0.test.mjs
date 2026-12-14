@@ -47,6 +47,7 @@ test('Advanced page shows copyable run-locally commands and the README link', ()
   ])
     assert.ok(page.includes(command), `missing command: ${command}`);
   assert.match(page, /bge-m3/);
+  assert.match(page, /uses OpenRouter to caption figures/);
   assert.ok(
     page.includes(
       'href="https://github.com/Shahid-Malek/rag-ladder#-run-it-locally"',
