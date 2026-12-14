@@ -111,7 +111,7 @@ const resume = '/rag-ladder/Shahid_Malek_AIML.pdf';
 const anchor = (page, href) =>
   page.match(new RegExp(`<a[^>]*href="${href}"[^>]*>([\\s\\S]*?)</a>`))?.[0];
 
-test('footer on every page has the author row with four labelled links', () => {
+test('footer on every page has the author row with labelled links', () => {
   const pages = htmlFiles.filter(
     (f) => !html(f).includes('http-equiv="refresh"'),
   );
@@ -122,7 +122,6 @@ test('footer on every page has the author row with four labelled links', () => {
     for (const [href, name] of [
       [linkedin, 'LinkedIn'],
       ['https://github.com/Shahid-Malek', 'GitHub'],
-      [resume, 'Résumé'],
     ]) {
       const link = anchor(footer, href);
       assert.ok(link, `${file}: missing ${name}`);
@@ -137,10 +136,13 @@ test('footer on every page has the author row with four labelled links', () => {
   }
 });
 
-test('résumé link resolves to a PDF in dist', () => {
-  const file = join(dist, resume.replace('/rag-ladder/', ''));
-  assert.ok(existsSync(file), `${file} missing`);
-  assert.equal(readFileSync(file).subarray(0, 5).toString(), '%PDF-');
+// The résumé PDF is held back for now: no page may link to a missing file.
+test('pages link to the résumé only when the PDF is in dist', () => {
+  const shipped = existsSync(join(dist, resume.replace('/rag-ladder/', '')));
+  for (const file of htmlFiles) {
+    const linked = html(file).includes(resume);
+    assert.ok(!linked || shipped, `${file} links to a missing résumé`);
+  }
 });
 
 test('header links "by Shahid Malek" to LinkedIn on desktop and in the mobile menu', () => {

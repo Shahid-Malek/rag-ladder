@@ -1,5 +1,3 @@
-import { withBase } from '@/lib/paths';
-
 export const site = {
   name: 'RAG-Ladder',
   repositoryPrivate: false,
@@ -17,7 +15,8 @@ export const author = {
   linkedin: 'https://www.linkedin.com/in/shahidmalekai',
   github: 'https://github.com/Shahid-Malek',
   email: site.contact,
-  resume: withBase('/Shahid_Malek_AIML.pdf'),
+  // Held back until the PDF is approved; then: withBase('/Shahid_Malek_AIML.pdf').
+  resume: null as string | null,
 } as const;
 
 export const missingData = {

@@ -13,11 +13,15 @@ const authorLinks = [
     label: `GitHub: ${author.name} (opens in a new tab)`,
     href: author.github,
   },
-  {
-    text: 'Résumé',
-    label: 'Résumé (PDF, opens in a new tab)',
-    href: author.resume,
-  },
+  ...(author.resume
+    ? [
+        {
+          text: 'Résumé',
+          label: 'Résumé (PDF, opens in a new tab)',
+          href: author.resume,
+        },
+      ]
+    : []),
   {
     text: 'Email',
     label: `Email ${author.name} at ${author.email}`,
