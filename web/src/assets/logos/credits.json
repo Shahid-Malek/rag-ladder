@@ -47,13 +47,6 @@
     "manifest": "https://github.com/glincker/thesvg/blob/main/src/data/icons.json",
     "guidelines": "https://astro.build"
   },
-  "oracle": {
-    "source": "https://thesvg.org/icons/oracle/icon.svg",
-    "license": "Fair Use",
-    "manifest": "https://github.com/glincker/thesvg/blob/main/src/data/icons.json",
-    "guidelines": "https://www.oracle.com",
-    "adaptation": "ViewBox cropped to the compact mark; fill converted to currentColor."
-  },
   "groq": {
     "source": "https://thesvg.org/icons/groq/default.svg",
     "license": "MIT",

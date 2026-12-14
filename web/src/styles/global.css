@@ -855,7 +855,7 @@ pre {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee-right 34s linear infinite;
+  animation: marquee-right 46s linear infinite;
 }
 .marquee-copy {
   display: flex;
@@ -1479,10 +1479,6 @@ main {
 }
 .tech-item[data-brand='python'] svg {
   width: 28px;
-  height: 28px;
-}
-.tech-item[data-brand='oracle'] svg {
-  width: 36px;
   height: 28px;
 }
 .section-block.page-section {

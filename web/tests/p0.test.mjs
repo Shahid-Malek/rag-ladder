@@ -53,3 +53,33 @@ test('Advanced page shows copyable run-locally commands and the README link', ()
     ),
   );
 });
+
+test('tech strip lists the stack in order, without Oracle, LlamaIndex or PostgreSQL', () => {
+  const page = html('index.html');
+  const strip = page.slice(page.indexOf('id="parts"'));
+  const firstCopy = strip.slice(
+    0,
+    strip.indexOf('aria-hidden="true"><div class="tech-item"'),
+  );
+  const names = [
+    ...firstCopy.matchAll(
+      /class="tech-item"[^>]*>[\s\S]*?<span>([^<]+)<\/span>/g,
+    ),
+  ].map((m) => m[1]);
+  assert.deepEqual(names, [
+    'Python',
+    'FastAPI',
+    'FAISS',
+    'pgvector',
+    'BM25',
+    'Qdrant',
+    'Docling',
+    'BGE reranker',
+    'LangGraph',
+    'Astro',
+    'Cloudflare',
+  ]);
+  // The duplicate copy stays hidden from assistive technology.
+  assert.match(strip, /<div class="marquee-copy" aria-hidden="true">/);
+  for (const file of htmlFiles) assert.doesNotMatch(text(file), /Oracle/);
+});
