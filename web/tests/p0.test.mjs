@@ -159,3 +159,10 @@ test('header links "by Shahid Malek" to LinkedIn on desktop and in the mobile me
   const menu = header.slice(header.indexOf('class="mobile-menu"'));
   assert.ok(menu.includes(`href="${linkedin}"`), 'mobile menu link missing');
 });
+
+test('wordmark reads "RAG Ladder" with a space', () => {
+  const header = text('index.html').match(/<header[\s\S]*<\/header>/)[0];
+  const footer = text('index.html').match(/<footer[\s\S]*<\/footer>/)[0];
+  assert.match(header, /<span[^>]*>RAG Ladder<\/span>/);
+  assert.match(footer, /class="footer-name"[^>]*>\s*RAG Ladder\s*</);
+});
