@@ -1,14 +1,40 @@
 ---
-import { site } from '@/data/site';
+import { author, site } from '@/data/site';
 import { withBase } from '@/lib/paths';
 import GithubLogo from '@/assets/logos/github.svg';
+const authorLinks = [
+  {
+    text: 'LinkedIn',
+    label: `LinkedIn: ${author.name} (opens in a new tab)`,
+    href: author.linkedin,
+  },
+  {
+    text: 'GitHub',
+    label: `GitHub: ${author.name} (opens in a new tab)`,
+    href: author.github,
+  },
+  ...(author.resume
+    ? [
+        {
+          text: 'Résumé',
+          label: 'Résumé (PDF, opens in a new tab)',
+          href: author.resume,
+        },
+      ]
+    : []),
+  {
+    text: 'Email',
+    label: `Email ${author.name} at ${author.email}`,
+    href: `mailto:${author.email}`,
+  },
+];
 ---
 
 <footer>
   <div class="container footer-grid">
     <div>
       <a class="footer-name" href={withBase('/')}>
-        RAG—Ladder
+        RAG Ladder
       </a>
       <p>
         Three approaches to finding
@@ -45,7 +71,28 @@ import GithubLogo from '@/assets/logos/github.svg';
     </div>
   </div>
   <div class="container footer-bottom">
-    <p>An open-source RAG study by Shahid Malek.</p>
+    <p class="author-row">
+      <span>Built by {author.name}</span>
+      <span class="author-sep" aria-hidden="true">
+        ·
+      </span>
+      <span class="author-links">
+        {authorLinks.map(({ text, label, href }, i) => (
+          <>
+            {i > 0 && <span aria-hidden="true">·</span>}
+            <a
+              href={href}
+              aria-label={label}
+              {...(href.startsWith('mailto:')
+                ? {}
+                : { target: '_blank', rel: 'noopener noreferrer' })}
+            >
+              {text}
+            </a>
+          </>
+        ))}
+      </span>
+    </p>
     <p>Built to inspect, compare and learn.</p>
   </div>
 </footer>
@@ -95,11 +142,30 @@ import GithubLogo from '@/assets/logos/github.svg';
     display: flex;
     justify-content: space-between;
     gap: 24px;
+    align-items: center;
     border-top: 1px solid var(--color-border);
     margin-top: 48px;
     padding-top: 24px;
     font-size: 12px;
     color: var(--color-muted-foreground);
+  }
+  .author-row,
+  .author-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 8px;
+  }
+  .author-row a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    text-decoration: none;
+    transition: color 250ms var(--ease-smooth);
+  }
+  .author-row a:hover {
+    color: var(--color-foreground);
+    text-decoration: underline;
   }
   @media (max-width: 767px) {
     .footer-grid {
@@ -112,6 +178,13 @@ import GithubLogo from '@/assets/logos/github.svg';
     .footer-bottom {
       flex-direction: column;
       gap: 8px;
+      align-items: flex-start;
+    }
+    .author-sep {
+      display: none;
+    }
+    .author-links {
+      flex-basis: 100%;
     }
   }
 </style>
