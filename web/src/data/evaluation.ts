@@ -15,7 +15,7 @@ export const levelStats: LevelStat[] = [
     name: 'Intermediate',
     metric: results.levels.L2.overall.metrics['hit@5'],
     description:
-      'Markdown, OCR and hybrid retrieval. Adds conversation history in the hosted demo.',
+      'Markdown, OCR and hybrid retrieval. Conversation history is planned for the hosted demo.',
   },
   {
     level: 'L3',

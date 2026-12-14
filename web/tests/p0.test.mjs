@@ -83,3 +83,23 @@ test('tech strip lists the stack in order, without Oracle, LlamaIndex or Postgre
   assert.match(strip, /<div class="marquee-copy" aria-hidden="true">/);
   for (const file of htmlFiles) assert.doesNotMatch(text(file), /Oracle/);
 });
+
+test('no page claims a hosted demo is live today', () => {
+  for (const file of htmlFiles) {
+    const page = text(file);
+    assert.doesNotMatch(page, /Hosted session/i, file);
+    // Every "hosted demo" mention must say it is planned.
+    for (const [mention] of page.matchAll(/[^<.;"]*hosted demo[^<.;"]*/gi))
+      assert.match(mention, /planned/i, `${file}: "${mention}"`);
+    assert.doesNotMatch(page, /try a hosted|hosted speed/i, file);
+  }
+  const compare = text('compare/index.html');
+  assert.match(
+    compare,
+    /<th scope="row">Availability<\/th><td>Hosted demo \(planned\) · runs locally today<\/td><td>Hosted demo \(planned\) · runs locally today<\/td><td>Runs locally<\/td>/,
+  );
+  assert.match(
+    html('intermediate/index.html'),
+    /<meta name="description" content="Markdown, OCR and hybrid retrieval. Conversation history is planned for the hosted demo.">/,
+  );
+});
