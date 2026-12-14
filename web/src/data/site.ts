@@ -6,8 +6,7 @@ export const site = {
   contact: 'contact@shahidmalek.com',
   issues: 'https://github.com/Shahid-Malek/rag-ladder/issues',
   starCountFallback: null,
-  localSetup:
-    'https://github.com/Shahid-Malek/rag-ladder#private-local-workflows-and-publication',
+  localSetup: 'https://github.com/Shahid-Malek/rag-ladder#-run-it-locally',
   download: null,
 } as const;
 

@@ -285,7 +285,7 @@ export const levels: LevelInfo[] = [
     summary:
       'Structured parsing, dense/sparse retrieval, reranking and parent context. Run this level locally.',
     conversation:
-      'Advanced uses the private local path. No hosted session or conversation history.',
+      'Advanced runs locally on your machine. No hosted session or conversation history.',
     stages: [
       {
         id: 'parse',
@@ -445,7 +445,7 @@ export const tradeoffs = [
     'Recent conversation',
     'No hosted conversation',
   ],
-  ['Availability', 'Hosted session', 'Hosted session', 'Private local setup'],
+  ['Availability', 'Hosted session', 'Hosted session', 'Runs locally'],
 ];
 export const levelName = (id: string) =>
   levels.find((level) => level.id.toUpperCase() === id.toUpperCase())?.name ??

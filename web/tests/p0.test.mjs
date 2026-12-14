@@ -1,0 +1,55 @@
+// Checks the built site; run `npm run build` first.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+assert.ok(
+  existsSync(dist),
+  'dist/ missing: run `npm run build` before `npm test`',
+);
+const htmlFiles = readdirSync(dist, { recursive: true }).filter((f) =>
+  f.endsWith('.html'),
+);
+const html = (file) => readFileSync(join(dist, file), 'utf8');
+// Visible copy only: drop inline scripts/styles so code identifiers don't count.
+const text = (file) =>
+  html(file).replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
+
+test('built HTML has no placeholder or "private local path" copy', () => {
+  for (const file of htmlFiles) {
+    const page = text(file);
+    for (const phrase of [
+      /pending/i,
+      /private local/i,
+      /private setup/i,
+      /owner contact/i,
+      /private-local-workflows/,
+    ])
+      assert.doesNotMatch(page, phrase, `${file} contains ${phrase}`);
+  }
+});
+
+test('Advanced page shows copyable run-locally commands and the README link', () => {
+  const page = html('advanced/index.html');
+  for (const command of [
+    'git clone https://github.com/Shahid-Malek/rag-ladder.git &amp;&amp; cd rag-ladder',
+    'python3.12 -m venv .venv &amp;&amp; source .venv/bin/activate',
+    'pip install -r requirements.txt',
+    'cp .env.example .env',
+    'python bake_models.py',
+    'python app.py',
+    '-F level=3',
+    'http://127.0.0.1:8000/ingest',
+    'http://127.0.0.1:8000/ask',
+  ])
+    assert.ok(page.includes(command), `missing command: ${command}`);
+  assert.match(page, /bge-m3/);
+  assert.ok(
+    page.includes(
+      'href="https://github.com/Shahid-Malek/rag-ladder#-run-it-locally"',
+    ),
+  );
+});
