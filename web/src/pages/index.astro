@@ -7,7 +7,6 @@ import ProductStage from '@/components/ProductStage';
 import HeroSwarm from '@/components/HeroSwarm';
 import AnimatedButton from '@/components/AnimatedButton.astro';
 import Stats2 from '@/components/ui/stats-2';
-import GitHubStars from '@/components/GitHubStars.astro';
 import { levelStats } from '@/data/evaluation';
 import { withBase } from '@/lib/paths';
 ---
@@ -68,14 +67,6 @@ import { withBase } from '@/lib/paths';
         <p class="text-utility-nav text-muted-foreground mt-4">
           Advanced can only be run locally.
         </p>
-        <div class="hero-repo">
-          <GitHubStars />
-          <span>
-            Read the code.
-            <br />
-            Follow the evidence.
-          </span>
-        </div>
       </div>
       <div>
         <ProductStage stats={levelStats} />
@@ -193,24 +184,6 @@ import { withBase } from '@/lib/paths';
   }
   .hero-actions .pill {
     min-height: 48px;
-  }
-  .hero-repo {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-top: 32px;
-  }
-  .hero-repo :global(.github-stars) {
-    background: var(--color-secondary);
-    color: var(--color-foreground);
-  }
-  .hero-repo :global(.github-stars:hover) {
-    background: var(--color-accent);
-  }
-  .hero-repo > span {
-    color: var(--color-muted-foreground);
-    font-size: 12px;
-    line-height: 1.5;
   }
   .hero-bottom {
     display: flex;

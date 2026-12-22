@@ -218,3 +218,49 @@ test('Pipeline is server-rendered on Naive only', () => {
     ['advanced', true],
   ]);
 });
+
+test('nothing shipped talks to the GitHub API or counts stars', () => {
+  const shipped = files.filter((file) =>
+    /(\.(html|m?js)|_headers)$/.test(file),
+  );
+  assert.ok(shipped.includes('_headers'));
+  assert.ok(shipped.some((file) => file.endsWith('.js')));
+  for (const file of shipped) {
+    assert.doesNotMatch(read(file), /api\.github\.com/, file);
+    assert.doesNotMatch(read(file), /stargazers|data-stars/, file);
+  }
+  assert.match(read('_headers'), /connect-src 'self';/);
+});
+
+test('header links to the repository and the hero no longer repeats it', () => {
+  const repo = 'href="https://github.com/Shahid-Malek/rag-ladder"';
+  const home = read('index.html');
+  const header = home.match(/<header[\s\S]*?<\/header>/)[0];
+  const link = header.match(new RegExp(`<a[^>]*${repo}[\\s\\S]*?</a>`))?.[0];
+  assert.ok(link, 'header has no repository link');
+  assert.match(link, /target="_blank"/);
+  assert.match(link, /rel="noopener noreferrer"/);
+  assert.match(link, /aria-label="View on GitHub[^"]*opens in a new tab[^"]*"/);
+  assert.match(visible(link), /View on GitHub/);
+  assert.ok(!home.match(/<main[\s\S]*<\/main>/)[0].includes(repo));
+});
+
+test('privacy and cookie pages describe today’s storage and the retired item', () => {
+  for (const file of ['privacy/index.html', 'cookies/index.html']) {
+    const copy = visible(read(file));
+    assert.match(copy, /sets no cookies/, file);
+    assert.match(copy, /stores nothing in your browser/, file);
+    assert.match(copy, /rag-ladder:github-stars:v1/, file);
+    assert.match(copy, /no longer used/, file);
+    assert.match(copy, /No tracking/, file);
+    assert.match(copy, /Last updated: 22 December 2026/, file);
+    assert.doesNotMatch(read(file), /star count|Star button/i, file);
+  }
+  // The claim holds only while no shipped script touches storage.
+  for (const file of files.filter((name) => /\.(html|m?js)$/.test(name)))
+    assert.doesNotMatch(
+      read(file),
+      /(local|session)Storage\s*(\.\w|\[)|document\.cookie/,
+      file,
+    );
+});

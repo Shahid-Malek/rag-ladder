@@ -1,7 +1,7 @@
 ---
 import { author, site } from '@/data/site';
 import { withBase } from '@/lib/paths';
-import GitHubStars from './GitHubStars.astro';
+import GithubLogo from '@/assets/logos/github.svg';
 import SlidingToggle from './SlidingToggle.astro';
 const current = Astro.url.pathname;
 const byline = {
@@ -69,7 +69,18 @@ const links = [
       </SlidingToggle>
     </div>
     <div class="nav-actions">
-      <GitHubStars />
+      <a
+        href={site.repository}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="github-link pill pill-primary"
+        aria-label={`View on GitHub: ${site.name} source code (opens in a new tab)`}
+      >
+        <GithubLogo width={18} height={18} aria-hidden="true" />
+        <span>
+          <span class="github-verb">View on </span>GitHub
+        </span>
+      </a>
     </div>
     <details class="mobile-menu">
       <summary aria-label="Open navigation">
@@ -163,6 +174,11 @@ const links = [
   .nav-actions {
     justify-self: end;
   }
+  .github-link {
+    gap: 9px;
+    padding: 10px 17px;
+    white-space: nowrap;
+  }
   .header-toggle {
     background: transparent;
     font-size: 12px;
@@ -237,6 +253,11 @@ const links = [
     }
     .site-header {
       padding-block: 10px;
+    }
+  }
+  @media (max-width: 767px) {
+    .github-verb {
+      display: none;
     }
   }
 </style>

@@ -1390,11 +1390,8 @@ html[data-tab-hidden] .marquee-track,
     font-size: 12px;
     gap: 4px;
   }
-  .nav-actions .github-stars {
+  .nav-actions .github-link {
     padding-inline: 12px;
-  }
-  .nav-actions .star-count {
-    width: 3ch;
   }
 }
 .hero-stat-panel,

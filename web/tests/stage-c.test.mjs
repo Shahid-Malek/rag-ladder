@@ -20,10 +20,7 @@ test('static security headers allow the configured API origin, omit Turnstile wh
       });
     const headers = await readFile(join(directory, '_headers'), 'utf8');
     assert.ok(headers.startsWith('/*\n  Content-Security-Policy:'));
-    assert.match(
-      headers,
-      /connect-src 'self' https:\/\/api.github.com https:\/\/api.invalid;/,
-    );
+    assert.match(headers, /connect-src 'self' https:\/\/api.invalid;/);
     assert.ok(!headers.includes('api.invalid/demo'));
     assert.match(headers, /script-src 'self' 'unsafe-inline';/);
     assert.ok(!headers.includes('challenges.cloudflare.com'));

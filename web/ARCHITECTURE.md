@@ -8,9 +8,9 @@ Astro builds every route to static HTML (`output: 'static'`). React is only used
 | --- | --- | --- |
 | `/rag-ladder/` | `src/pages/index.astro` | Overview, headline metrics, level sections |
 | `/rag-ladder/{naive,intermediate,advanced}/` | `src/pages/[level]/index.astro` | One page per level; `?view=how-it-works` switches to the pipeline walkthrough. Naive and Intermediate include the (locked) demo; Advanced links to local setup |
-| `/rag-ladder/pipeline/` | `src/pages/pipeline.astro` | Pipeline explorer; `?level=` selects levels |
+| `/rag-ladder/pipeline/` | `src/pages/pipeline.astro` | Pipeline explorer; `?level=` selects one level, Naive by default |
 | `/rag-ladder/compare/` | `src/pages/compare.astro` | Side-by-side stacks and metrics |
-| `/rag-ladder/results/` | `src/pages/results.astro` | Saved evidence by level and question type |
+| `/rag-ladder/results/` | `src/pages/results.astro` | Saved evidence by level and question type; `?levels=` selects levels, all three by default |
 | `/rag-ladder/{privacy,cookies}/` | `src/pages/*.astro` | Draft notices describing actual browser behaviour |
 | 404 | `src/pages/404.astro` | `noindex`, no canonical |
 
@@ -30,7 +30,7 @@ The site lives under `/rag-ladder`. `astro.config.mjs` sets `base`, so Astro exp
 
 - `src/data/results.ts` imports the frozen JSON at build time, so headline numbers are never hand-typed. `evaluation.ts` derives the per-level stats the Overview and Compare pages show; `results.astro` builds its evidence view from the same object.
 - `scripts/export-results.mjs` runs on `predev`/`prebuild`. It joins the approved question wording to the JSON by neutral ID, asserts that all 200 questions are present, and keeps only public fields (evidence pointers, per-level hits, coverage and failure labels). The output is git-ignored and regenerated on every build; no page currently fetches it.
-- `src/data/levels.ts` holds the per-level stage descriptions and technology tiles, written to match the Python source. `src/data/site.ts` holds the repository link and the `repositoryPrivate` flag (now `false`, so the header shows a live GitHub star count).
+- `src/data/levels.ts` holds the per-level stage descriptions and technology tiles, written to match the Python source. `src/data/site.ts` holds the repository, contact and author links.
 
 ## Islands
 
