@@ -131,9 +131,6 @@ function Content({ evidence }: { evidence: Evidence[] }) {
                   {(level.interval[1] * 100).toFixed(1)}%
                 </p>
               )}
-              <p className="mt-6 text-body">
-                These results describe frozen retrieval with processing off.
-              </p>
               <h3 className="mt-8 text-product-label">
                 Evidence coverage by question type
               </h3>

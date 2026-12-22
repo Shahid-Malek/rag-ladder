@@ -6,9 +6,11 @@ export default function ProductStage({ stats }: { stats: LevelStat[] }) {
   return (
     <div className="product-stage">
       <div className="hero-stat-panel">
-        <div className="mb-6 flex flex-wrap justify-between gap-3">
-          <p className="eyebrow">SEARCH ACCURACY · HIT@1</p>
-        </div>
+        <p className="eyebrow">SEARCH ACCURACY · HIT@1</p>
+        <p className="text-body text-muted-foreground mt-2 mb-5">
+          Hit@1: how often the first result contained all the evidence needed to
+          answer.
+        </p>
         <Stats2 stats={stats} compact />
       </div>
       <p

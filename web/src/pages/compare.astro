@@ -24,11 +24,30 @@ const metrics = [
   'recall@5',
   'location_hit@5',
 ] as const;
+// Plain-English versions of DEFINITION in ../evaluate.py.
+const definitions = [
+  [
+    'Hit@1',
+    'How often the first result contained all the evidence needed to answer.',
+  ],
+  [
+    'Hit@5',
+    'How often the first five results together contained all the evidence needed to answer.',
+  ],
+  [
+    'MRR@5',
+    'How near the top the first result with a complete piece of evidence appeared, from 1 (always first) down to 0 (never in the first five).',
+  ],
+  [
+    'Recall@5',
+    'The average share of the expected evidence keywords found in the first five results.',
+  ],
+];
 ---
 
 <Layout
   title="Compare Naive, Intermediate and Advanced"
-  description="Compare the RAG-Ladder implementations, frozen retrieval metrics and trade-offs. The saved evaluation covers 184 answerable questions and excludes generated answers."
+  description="Compare the RAG-Ladder implementations, search scores and trade-offs. The saved evaluation covers 184 answerable questions and excludes generated answers."
 >
   <PageHeader
     eyebrow="THE COMPARISON"
@@ -46,6 +65,14 @@ const metrics = [
   </Section>
   <Section eyebrow="THE SAVED MEASUREMENTS" class="page-section">
     <h2 class="mb-6 text-4xl">The saved measurements.</h2>
+    <dl class="mb-8 grid gap-x-12 gap-y-5 text-body md:grid-cols-2">
+      {definitions.map(([term, meaning]) => (
+        <div>
+          <dt class="font-semibold">{term}</dt>
+          <dd class="mt-1 text-muted-foreground">{meaning}</dd>
+        </div>
+      ))}
+    </dl>
     <div
       class="table-wrap"
       role="region"
@@ -54,8 +81,8 @@ const metrics = [
     >
       <table>
         <caption class="sr-only">
-          Frozen runtime processing-off retrieval. Quality averages exclude the
-          16 unanswerable questions.
+          Search scores with query rewriting, retries and answer writing turned
+          off. Quality averages exclude the 16 unanswerable questions.
         </caption>
         <thead>
           <tr>
@@ -99,10 +126,10 @@ const metrics = [
       {speedNote} {speedTradeoff}
     </p>
     <p class="mt-4 text-body text-muted-foreground">
-      Hit@5 requires the evaluator’s complete evidence rule. Recall@5 is keyword
-      coverage; evidence coverage credits complete required entries. MRR@5 is
-      the saved evaluator’s reciprocal-rank metric. Advanced Hit@10 is not
-      measured because the returned output is capped at five parents.
+      Evidence coverage@5 is the average share of required evidence pieces found
+      complete. location_hit@5 checks only whether the right pages were
+      returned. Advanced Hit@10 is not measured because Advanced returns at most
+      five passages.
     </p>
   </Section>
   <Section eyebrow="TRADE-OFFS YOU CAN INSPECT" class="page-section">

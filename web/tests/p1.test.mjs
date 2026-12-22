@@ -150,3 +150,44 @@ test('retrieval time per query is shown by the hero numbers and in the Compare t
     /response speed are not ranked here/,
   );
 });
+
+test('no page uses evaluation jargon in copy, captions or meta descriptions', () => {
+  for (const file of htmlFiles)
+    assert.doesNotMatch(
+      read(file),
+      /frozen|processing[- ]off|generation off/i,
+      file,
+    );
+  for (const file of [
+    'compare/index.html',
+    'results/index.html',
+    'pipeline/index.html',
+  ])
+    assert.match(
+      visible(read(file)),
+      /scores measure search only\. Query rewriting, retries and answer writing were turned off\./,
+      file,
+    );
+});
+
+test('metrics are explained in visible text', () => {
+  assert.ok(
+    visible(read('index.html')).includes(
+      'Hit@1: how often the first result contained all the evidence needed to answer.',
+    ),
+  );
+  const compare = read('compare/index.html');
+  const terms = [...compare.matchAll(/<dt[^>]*>([^<]+)<\/dt>/g)].map(
+    (term) => term[1],
+  );
+  assert.deepEqual(terms, ['Hit@1', 'Hit@5', 'MRR@5', 'Recall@5']);
+});
+
+test('homepage intro is plain English and promises no live demo', () => {
+  const copy = visible(read('index.html'));
+  assert.match(
+    copy,
+    /I built the same system three ways and measured what each step adds\./,
+  );
+  assert.doesNotMatch(copy, /upload your|ask questions about/i);
+});
