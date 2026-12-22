@@ -38,6 +38,30 @@ export const levelStats: LevelStat[] = [
   },
 ];
 
+// The hero cycles through these; each value keeps the format it is shown in.
+const asPercent = (value: number) => ({
+  value,
+  text: (value * 100).toFixed(1),
+  percent: true,
+});
+const asScore = (value: number) => ({
+  value,
+  text: value.toFixed(3),
+  percent: false,
+});
+export const heroComparisons = (
+  [
+    ['Found the right page', 'location_hit@5', asPercent],
+    ['Key terms found', 'recall@5', asPercent],
+    ['Ranking quality (out of 1)', 'mrr@5', asScore],
+  ] as const
+).map(([heading, metric, format]) => ({
+  heading,
+  values: levelStats.map(({ level }) =>
+    format(results.levels[level].overall.metrics[metric]),
+  ),
+}));
+
 export const searchOnlyNote =
   'These scores measure search only. Query rewriting, retries and answer writing were turned off.';
 

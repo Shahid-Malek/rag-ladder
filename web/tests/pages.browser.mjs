@@ -91,25 +91,23 @@ async function homeHero(context, width) {
         document.querySelector(selector).getBoundingClientRect();
       const middle = ({ top, height }) => top + height / 2;
       return {
-        values: [...document.querySelectorAll('#hero .stat-value')].map(
-          (value) => {
-            const parts = [...value.querySelectorAll('[aria-hidden]')].map(
-              (part) => part.getBoundingClientRect(),
-            );
-            const card = value.closest('.stat-card');
-            const style = getComputedStyle(card);
-            const edge = card.getBoundingClientRect();
-            return {
-              // Number and percent sign share a line inside the padding.
-              oneLine: parts[1].left >= parts[0].right - 2,
-              fits:
-                parts[0].left >=
-                  edge.left + parseFloat(style.paddingLeft) - 1 &&
-                parts[1].right <=
-                  edge.right - parseFloat(style.paddingRight) + 1,
-            };
-          },
-        ),
+        // All nine stacked numbers and three headings, shown or not.
+        values: [
+          ...document.querySelectorAll('#hero .stat-value [data-comparison]'),
+          ...document.querySelectorAll('#hero h2 [data-comparison]'),
+        ].map((value) => {
+          const card = value.closest('.stat-card, .hero-stat-panel');
+          const style = getComputedStyle(card);
+          const edge = card.getBoundingClientRect();
+          const { left, right, height } = value.getBoundingClientRect();
+          return {
+            oneLine:
+              height < parseFloat(getComputedStyle(value).fontSize) * 1.5,
+            fits:
+              left >= edge.left + parseFloat(style.paddingLeft) - 1 &&
+              right <= edge.right - parseFloat(style.paddingRight) + 1,
+          };
+        }),
         labelsFit: [...document.querySelectorAll('#hero .stat-card')].every(
           (card) => card.scrollWidth <= card.clientWidth,
         ),
@@ -136,6 +134,12 @@ async function homeHero(context, width) {
           box('.hero-grid').top - box('#hero').top,
           box('#hero').bottom - box('.hero-grid').bottom,
         ],
+        headingOffset: Math.abs(
+          (box('#hero h2 [data-comparison]').left +
+            box('#hero h2 [data-comparison]').right) /
+            2 -
+            (box('.hero-stat-panel').left + box('.hero-stat-panel').right) / 2,
+        ),
         copyBottom: box('.hero-copy').bottom,
         panelTop: box('.hero-stat-panel').top,
         offCentre: Math.abs(
@@ -148,13 +152,14 @@ async function homeHero(context, width) {
         printed: document.querySelectorAll('main .section-number').length,
       };
     });
-    assert.equal(layout.values.length, 3);
+    assert.equal(layout.values.length, 12);
     for (const value of layout.values)
       assert.deepEqual(value, { oneLine: true, fits: true }, `${width}px`);
     assert.ok(
       Math.max(...layout.cardOffsets) <= 3,
       `${width}px off centre: ${layout.cardOffsets}`,
     );
+    assert.ok(layout.headingOffset <= 1, `${width}px heading off centre`);
     assert.ok(layout.labelsFit, `${width}px: a card overflows`);
     assert.ok(Math.max(...layout.gaps) <= 80, `${width}px: ${layout.gaps}`);
     if (width > 1000) assert.ok(layout.offCentre < 2, `${layout.offCentre}px`);
@@ -221,7 +226,7 @@ try {
   );
   // The page container is narrowest relative to the two columns near 1001px.
   await Promise.all(
-    [320, 767, 1000, 1001, 1024, 1440].map(async (width) => {
+    [320, 767, 1000, 1001, 1024, 1060, 1100, 1160, 1440].map(async (width) => {
       const context = await browser.newContext({
         viewport: { width, height: 900 },
         reducedMotion: 'reduce',

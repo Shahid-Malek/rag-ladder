@@ -824,13 +824,72 @@ pre {
   background: var(--color-panel);
 }
 .hero-stat-panel h2 {
-  margin: 8px 4px 24px;
-  font-size: 28px;
+  margin: 8px 0 24px;
+  font-size: clamp(20px, 7.4cqi, 28px);
   font-weight: 600;
   line-height: 1.13;
 }
+/* Stacked comparisons share one cell; the longest sets its size. */
+.comparison-stack {
+  display: grid;
+  justify-items: center;
+  white-space: nowrap;
+}
+.comparison-stack > * {
+  grid-area: 1 / 1;
+}
+.comparison-stack > [aria-hidden='true'] {
+  opacity: 0;
+}
+.hero-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+}
+.hero-controls:not([data-ready]) {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  .hero-controls {
+    display: none;
+  }
+}
+.hero-controls button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+}
+.hero-controls button:hover {
+  color: var(--color-primary);
+}
+[data-show-comparison]::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: currentColor;
+}
+[data-show-comparison][aria-pressed='true']::before {
+  width: 22px;
+  background: var(--color-primary);
+}
+.hero-controls:not([data-stopped]) .lucide-play,
+.hero-controls[data-stopped] .lucide-pause {
+  display: none;
+}
+/* Nothing rotates here, so there is nothing to pause. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-controls [data-rotation] {
+    display: none;
+  }
+}
 /* A narrow panel gets one card per row. */
-@container (max-width: 430px) {
+@container (max-width: 480px) {
   .stats-compact {
     grid-template-columns: 1fr;
   }

@@ -52,15 +52,19 @@ test('published numbers are the ones the copy was written for', () => {
     ['0.72', '0.75', '0.87'],
   );
   assert.deepEqual(table('recall@5').map(percent), ['83.8', '88.4', '91.9']);
+  assert.deepEqual(
+    table('mrr@5').map((value) => value.toFixed(3)),
+    ['0.721', '0.754', '0.866'],
+  );
   assert.deepEqual(ids.map(seconds).map(duration), ['16 ms', '48 ms', '1.9 s']);
 });
 
-test('every level card leads with the right-page score from final_results.json', () => {
+test('every full-size level card leads with the right-page score from final_results.json', () => {
   const home = cards(read('index.html'));
   const compare = cards(read('compare/index.html'));
   assert.equal(home.length, 6);
   assert.equal(compare.length, 3);
-  [...home, ...compare].forEach((card, index) => {
+  [...home.slice(3), ...compare].forEach((card, index) => {
     const value = metric(ids[index % 3], 'location_hit@5');
     assert.match(card, new RegExp(`>${percent(value)} percent<`));
     assert.match(card, new RegExp(`data-countup="${value * 100}"`));
@@ -73,34 +77,80 @@ test('every level card leads with the right-page score from final_results.json',
   );
 });
 
-test('hero shows one heading and exactly three statistics, nothing else', () => {
-  const panel = hero().match(/<div class="hero-stat-panel">[\s\S]*$/)[0];
+// One entry per stacked comparison: its index, whether it is exposed, its copy.
+const stacked = (html) =>
+  html
+    .split(/(?=<span data-comparison=")/)
+    .slice(1)
+    .map((part) => ({
+      index: Number(part.match(/data-comparison="(\d)"/)[1]),
+      exposed: !/^<span[^>]*aria-hidden="true"/.test(part),
+      spoken: part.match(/class="sr-only">([^<]*)</)?.[1],
+      shown: visible(
+        part
+          .replace(/<(\/h2|\/p)>[\s\S]*$/, '')
+          .replace(/<span class="sr-only">[^<]*<\/span>/, ''),
+      )
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(' %', '%'),
+    }));
+const comparisons = [
+  ['Found the right page', 'location_hit@5'],
+  ['Key terms found', 'recall@5'],
+  ['Ranking quality (out of 1)', 'mrr@5'],
+];
+
+test('hero stacks three comparisons and exposes only the first', () => {
+  const panel = hero().match(/<div class="hero-stat-panel"[\s\S]*$/)[0];
+  const heading = stacked(panel.match(/<h2[\s\S]*?<\/h2>/)[0]);
+  assert.deepEqual(
+    heading.map(({ index, exposed, shown }) => [index, exposed, shown]),
+    comparisons.map(([title], index) => [index, index === 0, title]),
+  );
   const stats = cards(panel);
   assert.equal(stats.length, 3);
-  assert.equal((hero().match(/data-countup=/g) || []).length, 3);
-  // Drop the screen-reader copy to get what a sighted visitor sees.
-  const seen = visible(
-    panel.replace(/<(\w+) class="sr-only">[\s\S]*?<\/\1>/g, ''),
-  );
-  const names = ['Naive', 'Intermediate', 'Advanced'];
-  assert.equal(
-    seen.replace(/\s+/g, ''),
-    'Foundtherightpage' +
-      ids
-        .map(
-          (id, index) =>
-            names[index].toUpperCase() +
-            percent(metric(id, 'location_hit@5')) +
-            '%',
-        )
-        .join(''),
-  );
-  stats.forEach((card, index) =>
+  stats.forEach((card, level) => {
+    const name = ['Naive', 'Intermediate', 'Advanced'][level];
+    assert.ok(visible(card).includes(name.toUpperCase()));
     assert.ok(
       card.includes(
-        `href="/rag-ladder/${names[index].toLowerCase()}/?view=how-it-works"`,
+        `href="/rag-ladder/${name.toLowerCase()}/?view=how-it-works"`,
       ),
-    ),
+    );
+    assert.deepEqual(
+      stacked(card),
+      comparisons.map(([title, key], index) => {
+        const value = metric(ids[level], key);
+        const text = key === 'mrr@5' ? value.toFixed(3) : percent(value);
+        return {
+          index,
+          exposed: index === 0,
+          spoken: `${title}: ${text}${key === 'mrr@5' ? '' : ' percent'}`,
+          shown: key === 'mrr@5' ? text : `${text}%`,
+        };
+      }),
+    );
+  });
+  // Only the first comparison counts up.
+  assert.deepEqual(
+    [...panel.matchAll(/data-countup="([^"]+)"/g)].map((m) => Number(m[1])),
+    ids.map((id) => metric(id, 'location_hit@5') * 100),
+  );
+});
+
+test('hero controls are named buttons', () => {
+  const controls = hero().match(/<div class="hero-controls"[\s\S]*$/)[0];
+  assert.deepEqual(
+    [
+      ...controls.matchAll(/<button type="button"[^>]*aria-label="([^"]+)"/g),
+    ].map((m) => m[1]),
+    [
+      'Show found the right page',
+      'Show key terms found',
+      'Show ranking quality (out of 1)',
+      'Pause rotation',
+    ],
   );
 });
 

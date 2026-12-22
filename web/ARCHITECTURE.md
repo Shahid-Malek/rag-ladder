@@ -47,6 +47,7 @@ The site lives under `/rag-ladder`. `astro.config.mjs` sets `base`, so Astro exp
 ## Scripts and motion
 
 - `src/scripts/site.ts` mounts page behaviour on every `astro:page-load` and cleans up on `astro:before-swap`: sliding toggles (`src/lib/controls.ts`), level views, metric counters and section reveals.
+- `src/scripts/overview.ts` runs the homepage hero from one 2.5 s clock: the headline changes on odd beats and the three stacked comparisons on even ones. It starts cycling only after the count-up (`src/lib/countup.ts`) has finished.
 - `src/scripts/sections.ts` reveals sections once as they enter the viewport, using the shared observer in `src/lib/visibility.ts`. Above-the-fold content is never hidden.
 - `src/scripts/pipeline.ts` with `src/lib/pipeline.ts` pins the pipeline diagram and slides stage cards in with GSAP ScrollTrigger. GSAP is loaded only here, and only when needed.
 - `src/scripts/explorer.ts` handles level selection and scrolling in the pipeline explorer; `src/scripts/header.ts` keeps the header's active-route indicator in sync across navigations.

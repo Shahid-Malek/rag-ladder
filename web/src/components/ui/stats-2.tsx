@@ -7,17 +7,9 @@ export interface LevelStat {
   time: string;
   description: string;
 }
-export default function Stats2({
-  stats,
-  compact = false,
-}: {
-  stats: LevelStat[];
-  compact?: boolean;
-}) {
+export default function Stats2({ stats }: { stats: LevelStat[] }) {
   return (
-    <div
-      className={`stats-grid reactive-group ${compact ? 'stats-compact' : ''}`}
-    >
+    <div className="stats-grid reactive-group">
       {stats.map((stat) => (
         <a
           key={stat.level}
@@ -28,7 +20,7 @@ export default function Stats2({
           <div className="stat-accent" aria-hidden="true" />
           <div className="flex flex-wrap items-center gap-2">
             <span className="eyebrow">{stat.name.toUpperCase()}</span>
-            {!compact && stat.level === 'L3' && (
+            {stat.level === 'L3' && (
               <small className="local-tag">Local only</small>
             )}
           </div>
@@ -38,7 +30,7 @@ export default function Stats2({
             </span>
             <span
               data-countup={stat.rightPage * 100}
-              data-countup-key={`${compact ? 'hero' : 'ladder'}-${stat.level}`}
+              data-countup-key={`ladder-${stat.level}`}
               aria-hidden="true"
             >
               {(stat.rightPage * 100).toFixed(1)}
@@ -47,26 +39,16 @@ export default function Stats2({
               %
             </span>
           </p>
-          <p
-            className={
-              compact
-                ? 'sr-only'
-                : 'text-utility-nav text-muted-foreground mt-2'
-            }
-          >
+          <p className="text-utility-nav text-muted-foreground mt-2">
             Found the right page
           </p>
-          {!compact && (
-            <>
-              <p className="mt-6 mb-8 text-body text-muted-foreground">
-                {stat.description}
-              </p>
-              <span className="stat-explore">
-                Explore {stat.name}
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </span>
-            </>
-          )}
+          <p className="mt-6 mb-8 text-body text-muted-foreground">
+            {stat.description}
+          </p>
+          <span className="stat-explore">
+            Explore {stat.name}
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </span>
         </a>
       ))}
     </div>
