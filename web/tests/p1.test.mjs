@@ -149,7 +149,6 @@ test('hero controls are named buttons', () => {
       'Show found the right page',
       'Show key terms found',
       'Show ranking quality (out of 1)',
-      'Pause rotation',
     ],
   );
 });

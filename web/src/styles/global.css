@@ -878,16 +878,6 @@ pre {
   width: 22px;
   background: var(--color-primary);
 }
-.hero-controls:not([data-stopped]) .lucide-play,
-.hero-controls[data-stopped] .lucide-pause {
-  display: none;
-}
-/* Nothing rotates here, so there is nothing to pause. */
-@media (prefers-reduced-motion: reduce) {
-  .hero-controls [data-rotation] {
-    display: none;
-  }
-}
 /* A narrow panel gets one card per row. */
 @container (max-width: 480px) {
   .stats-compact {

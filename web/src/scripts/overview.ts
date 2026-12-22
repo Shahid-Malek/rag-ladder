@@ -1,4 +1,4 @@
-import { finishCountUp, isCounted } from '@/lib/countup';
+import { COUNT_MS, countAt, finishCountUp, isCounted } from '@/lib/countup';
 import { observeVisibility } from '@/lib/visibility';
 
 // One clock drives both sides of the hero: the headline changes on odd beats,
@@ -54,25 +54,54 @@ export function mountOverview() {
     dots = [
       ...controls.querySelectorAll<HTMLElement>('[data-show-comparison]'),
     ],
-    toggle = controls.querySelector<HTMLElement>('[data-rotation]')!,
     status = panel.querySelector<HTMLElement>('[role="status"]')!,
     // The heading first, then the three numbers from left to right.
     stacks = [...panel.querySelectorAll<HTMLElement>('.comparison-stack')],
-    counters = [...panel.querySelectorAll<HTMLElement>('[data-countup]')];
+    counters = [...panel.querySelectorAll<HTMLElement>('[data-countup]')],
+    numbers = [...panel.querySelectorAll<HTMLElement>('[data-number]')];
   const easing = getComputedStyle(document.documentElement)
     .getPropertyValue('--ease-smooth')
     .trim();
   let shown = 0,
+    frame = 0,
     stopped = false,
     running = false,
     // Touch browsers can leave :hover set where the last tap was.
     hovered = matchMedia('(hover:hover)').matches && panel.matches(':hover'),
     focused = !!panel.querySelector(':focus-visible');
 
+  // Counts the numbers of one comparison up from zero as they fade in. Every
+  // other number goes straight to its real value, so none is left part-way.
+  const count = (index: number) => {
+    cancelAnimationFrame(frame);
+    numbers.forEach((item) => (item.textContent = item.dataset.number!));
+    if (reduced.matches) return;
+    const current = numbers.filter((item) =>
+      item.closest(`[data-comparison="${index}"]`),
+    );
+    const start = performance.now();
+    const tick = (now: number) => {
+      let counting = false;
+      current.forEach((item, position) => {
+        const text = item.dataset.number!;
+        const elapsed = now - start - FADE - position * STAGGER;
+        const progress = Math.max(0, elapsed / COUNT_MS);
+        if (progress < 1) counting = true;
+        item.textContent =
+          progress < 1
+            ? countAt(Number(text), progress, text.split('.')[1].length)
+            : text;
+      });
+      if (counting) frame = requestAnimationFrame(tick);
+    };
+    tick(start);
+  };
+
   const show = (index: number) => {
     if (index === shown) return;
-    // A number that is still counting must not change while it fades.
+    // Stops the page-load count-up from writing to these numbers again.
     counters.forEach(finishCountUp);
+    count(index);
     stacks.forEach((stack, position) => {
       const items = [...stack.children] as HTMLElement[];
       items.forEach((item) =>
@@ -132,29 +161,19 @@ export function mountOverview() {
     if (run && !running) restart();
     running = run;
   };
-  const setStopped = (value: boolean) => {
-    stopped = value;
-    controls.toggleAttribute('data-stopped', value);
-    if (!value) status.textContent = '';
-    toggle.setAttribute(
-      'aria-label',
-      value ? 'Play rotation' : 'Pause rotation',
-    );
-    update();
-  };
-
   dots.forEach((dot, index) =>
     dot.addEventListener(
       'click',
       () => {
         show(index);
         status.textContent = dot.dataset.announce!;
-        setStopped(true);
+        // Choosing one means staying on it.
+        stopped = true;
+        update();
       },
       { signal },
     ),
   );
-  toggle.addEventListener('click', () => setStopped(!stopped), { signal });
   const pauseOn = (type: string, change: (event: Event) => void) =>
     panel.addEventListener(
       type,
@@ -184,6 +203,7 @@ export function mountOverview() {
   controls.dataset.ready = '';
   return () => {
     clearInterval(timer);
+    cancelAnimationFrame(frame);
     stop();
     listeners.abort();
   };

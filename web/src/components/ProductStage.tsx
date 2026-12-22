@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Pause, Play } from 'lucide-react';
 import { heroComparisons, levelStats } from '@/data/evaluation';
 import { withBase } from '@/lib/paths';
 
@@ -43,16 +42,15 @@ export default function ProductStage() {
                         {`${heading}: ${text}${percent ? ' percent' : ''}`}
                       </span>
                       <span aria-hidden="true">
-                        {index === 0 ? (
-                          <span
-                            data-countup={value * 100}
-                            data-countup-key={`hero-${level}`}
-                          >
-                            {text}
-                          </span>
-                        ) : (
-                          text
-                        )}
+                        <span
+                          data-number={text}
+                          {...(index === 0 && {
+                            'data-countup': value * 100,
+                            'data-countup-key': `hero-${level}`,
+                          })}
+                        >
+                          {text}
+                        </span>
                         {percent && <span className="stat-percent">%</span>}
                       </span>
                     </>
@@ -79,10 +77,6 @@ export default function ProductStage() {
             aria-pressed={index === 0}
           />
         ))}
-        <button type="button" data-rotation aria-label="Pause rotation">
-          <Pause size={14} aria-hidden="true" />
-          <Play size={14} aria-hidden="true" />
-        </button>
       </div>
       <p className="sr-only" role="status" />
     </div>

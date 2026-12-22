@@ -1,7 +1,7 @@
 import { mountSections } from './sections';
 import './header';
 import { observeVisibility } from '@/lib/visibility';
-import { finishCountUp, isCounted } from '@/lib/countup';
+import { COUNT_MS, countAt, finishCountUp, isCounted } from '@/lib/countup';
 import { mountPipelineExplorer } from './explorer';
 import { mountSlidingToggle } from '@/lib/controls';
 let cleanup: (() => void)[] = [];
@@ -168,10 +168,8 @@ function mountMetrics() {
       if (isCounted(element)) return;
       elapsed += last ? now - last : 0;
       last = now;
-      const progress = Math.min(1, elapsed / 1400);
-      element.textContent = (target * (1 - Math.pow(1 - progress, 3))).toFixed(
-        1,
-      );
+      const progress = Math.min(1, elapsed / COUNT_MS);
+      element.textContent = countAt(target, progress);
       if (progress < 1 && !reduced.matches) frame = requestAnimationFrame(tick);
       else finishCountUp(element);
     };

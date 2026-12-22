@@ -247,19 +247,47 @@ const scenarios = {
     await resumesFrom(page, since, 'after showing the tab');
   },
 
-  async 'pause button stops until play'(page) {
+  async 'every comparison counts up from zero'(page) {
     await settled(page);
-    await page.getByRole('button', { name: 'Pause rotation' }).click();
-    await leave(page);
-    await staysPut(page, 'changed while paused');
-    await page.getByRole('button', { name: 'Play rotation' }).click();
-    const since = await now(page);
-    await leave(page);
-    await resumesFrom(page, since, 'after play');
-    assert.equal(
-      await page.getByRole('button', { name: 'Pause rotation' }).count(),
-      1,
+    await page.evaluate(() => {
+      window.counts = { 1: [], 2: [], 0: [] };
+      const sample = () => {
+        const index = window.shown();
+        if (window.changes.some(({ kind }) => kind === 'panel'))
+          window.counts[index].push(
+            [
+              ...document.querySelectorAll(
+                `#hero .stat-value [data-comparison="${index}"] [data-number]`,
+              ),
+            ].map((item) => item.textContent),
+          );
+        requestAnimationFrame(sample);
+      };
+      sample();
+    });
+    await page.waitForFunction(
+      () => window.changes.filter(({ kind }) => kind === 'panel').length === 3,
+      null,
+      { timeout: 20000 },
     );
+    await page.waitForTimeout(2200);
+    const counts = await page.evaluate(() => window.counts);
+    for (const index of [1, 2, 0]) {
+      const final = numbers[index].map((text) => text.replace('%', ''));
+      assert.deepEqual(
+        counts[index][0],
+        index === 2 ? Array(3).fill('0.000') : Array(3).fill('0.0'),
+        `comparison ${index} start`,
+      );
+      assert.deepEqual(counts[index].at(-1), final, `comparison ${index} end`);
+      for (let level = 0; level < 3; level++) {
+        const values = counts[index].map((row) => Number(row[level]));
+        assert.ok(new Set(values).size > 10, 'jumped instead of counting');
+        values.forEach((value, at) =>
+          assert.ok(!at || value >= values[at - 1], 'counted backwards'),
+        );
+      }
+    }
   },
 
   async 'a dot shows its comparison, announces it and stops the cycle'(page) {
@@ -288,15 +316,13 @@ const scenarios = {
     await staysPut(page, 'changed after choosing a dot');
     await dot(1).click();
     await exposed(page, 1);
-    assert.equal(
-      await page.getByRole('button', { name: 'Play rotation' }).count(),
-      1,
-    );
-    // Once it cycles again, the old announcement must not linger.
-    await page.getByRole('button', { name: 'Play rotation' }).click();
-    assert.equal(
-      await page.locator('.hero-stat-panel [role="status"]').textContent(),
-      '',
+    // Leaving mid-count lands the old numbers on their real values.
+    await dot(0).click();
+    assert.deepEqual(
+      await page
+        .locator('#hero .stat-value [data-comparison="1"] [data-number]')
+        .evaluateAll((all) => all.map((item) => item.textContent)),
+      ['83.8', '88.4', '91.9'],
     );
   },
 
@@ -333,7 +359,6 @@ const reducedMotion = async (page) => {
   assert.equal(await shown(page), 0);
   await exposed(page, 0);
   await staysPut(page, 'cycled with reduced motion');
-  assert.equal(await page.locator('[data-rotation]').isVisible(), false);
   const animations = await page.evaluate(() => {
     document.querySelectorAll('[data-show-comparison]')[1].click();
     return [
@@ -341,6 +366,12 @@ const reducedMotion = async (page) => {
     ].flatMap((item) => item.getAnimations()).length;
   });
   assert.equal(animations, 0);
+  assert.deepEqual(
+    await page
+      .locator('#hero .stat-value [data-comparison="1"] [data-number]')
+      .evaluateAll((all) => all.map((item) => item.textContent)),
+    ['83.8', '88.4', '91.9'],
+  );
   await exposed(page, 1);
 };
 const measure = async (page, width) => {
@@ -353,8 +384,8 @@ const measure = async (page, width) => {
   for (let index = 0; index < 3; index++) {
     await page.locator('[data-show-comparison]').nth(index).click();
     await leave(page);
-    // Let the card's own hover lift and the fade finish.
-    await page.waitForTimeout(800);
+    // Let the card's own hover lift, the fade and the count-up finish.
+    await page.waitForTimeout(2200);
     assert.deepEqual(
       await page
         .locator('#hero .stat-value [data-comparison]:not([aria-hidden])')
