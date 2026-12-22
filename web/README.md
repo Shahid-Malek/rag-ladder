@@ -67,12 +67,14 @@ Legacy short links (`/l1/`, `/l2/try/`, `/l3/run-locally/` and so on) redirect w
 - redirect, sitemap and header generation
 - the demo lock in both states
 - pipeline scroll planning
+- built-page copy, tech strip, author links and résumé path (`tests/p0.test.mjs` reads `dist/`, so run `npm run build` first)
 
 There is also a browser check of the locked demo, which needs Playwright and a running preview:
 
 ```sh
 npm run build && npm run preview
 node tests/demo-lock.browser.mjs    # TEST_BASE_URL defaults to http://127.0.0.1:4321
+node tests/mobile-menu.browser.mjs  # mobile menu closes after an external link
 ```
 
 ## Credits

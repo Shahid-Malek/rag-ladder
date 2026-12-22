@@ -141,7 +141,7 @@ function Content({ evidence }: { evidence: Evidence[] }) {
               <p className="mt-4 text-body text-muted-foreground">
                 Saved pairwise difference intervals include zero; this does not
                 establish equal performance. Question-type findings are
-                exploratory. Generated answers and hosted speed are not ranked
+                exploratory. Generated answers and response speed are not ranked
                 here.
               </p>
               <h3 className="mt-8 text-product-label">

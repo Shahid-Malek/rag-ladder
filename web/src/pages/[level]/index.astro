@@ -14,6 +14,38 @@ export function getStaticPaths() {
   }));
 }
 const { info } = Astro.props as { info: LevelInfo };
+// Mirrors the README "Run it locally" section.
+const runSteps = [
+  {
+    text: 'Clone the repository.',
+    commands: [`git clone ${site.repository}.git && cd rag-ladder`],
+  },
+  {
+    text: 'Create a Python 3.12 environment.',
+    commands: ['python3.12 -m venv .venv && source .venv/bin/activate'],
+  },
+  {
+    text: 'Install the dependencies.',
+    commands: ['pip install -r requirements.txt'],
+  },
+  {
+    text: 'Create your settings file.',
+    commands: ['cp .env.example .env'],
+    note: 'Then set HOSTED_MODE=false, APP_API_KEYS, and GROQ_KEY_1 and/or OPENROUTER_KEY_1 in .env.',
+  },
+  {
+    text: 'Download the models, then start the API on 127.0.0.1:8000.',
+    commands: ['python bake_models.py', 'python app.py'],
+  },
+  {
+    text: 'Upload a PDF and ask a question with level=3.',
+    commands: [
+      'curl -H "X-API-Key: $KEY" -F level=3 -F collection=notes -F file=@lecture.pdf http://127.0.0.1:8000/ingest',
+      'curl -H "X-API-Key: $KEY" -F level=3 -F folder=notes -F "question=What is a hash collision?" http://127.0.0.1:8000/ask',
+    ],
+    note: 'KEY is one of your APP_API_KEYS values.',
+  },
+];
 ---
 
 <Layout
@@ -48,26 +80,33 @@ const { info } = Astro.props as { info: LevelInfo };
             <span class="local-tag">Local only</span>
             <h2 class="mt-6 text-3xl">Run Advanced locally.</h2>
             <p class="mt-5">
-              Advanced uses the private local path. It has no hosted demo
-              session.
+              Advanced runs on your own machine. The full code is in the public
+              repository.
             </p>
-            <p class="mt-5">
-              <strong>Download pending.</strong> No verified downloadable
-              release is supplied. Ask the owner for access and the private
-              setup instructions.
-            </p>
-            <p class="mt-5">
-              Owner contact pending. Local requirements and runtime performance
-              have not been verified.
+            <ol class="run-steps">
+              {runSteps.map((step) => (
+                <li>
+                  <p>{step.text}</p>
+                  {step.commands.map((command) => (
+                    <pre><code>{command}</code></pre>
+                  ))}
+                  {step.note && <p class="text-muted-foreground">{step.note}</p>}
+                </li>
+              ))}
+            </ol>
+            <p class="mt-6 text-muted-foreground">
+              Requires Python 3.12 and a Groq and/or OpenRouter API key;
+              Advanced uses OpenRouter to caption figures. On first use, it
+              downloads <code>bge-m3</code> and the{' '}
+              <code>bge-reranker-v2-m3</code> reranker from Hugging Face.
             </p>
             <a
               class="pill pill-secondary mt-6"
-              href={site.repository}
+              href={site.localSetup}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Open the repository{' '}
-              <small class="local-tag">Local only</small>
+              Full setup in the README <span aria-hidden="true">↗</span>
             </a>
           </div>
         )}
@@ -99,3 +138,31 @@ const { info } = Astro.props as { info: LevelInfo };
     </div>
   </noscript>
 </Layout>
+<style>
+  .run-steps {
+    margin-top: 24px;
+    padding-left: 24px;
+    list-style: decimal;
+  }
+  .run-steps li + li {
+    margin-top: 20px;
+  }
+  .run-steps li::marker {
+    font-weight: 600;
+  }
+  .run-steps pre {
+    margin-top: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-border);
+    /* Nested inside .panel: inner radius of the parent. */
+    border-radius: var(--r-inner);
+    background: var(--color-panel);
+  }
+  .run-steps pre + pre {
+    margin-top: 8px;
+  }
+  .run-steps pre + p {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+</style>

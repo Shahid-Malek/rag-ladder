@@ -154,9 +154,9 @@ export const levels: LevelInfo[] = [
     slug: 'intermediate',
     name: 'Intermediate',
     summary:
-      'Markdown, OCR and hybrid retrieval. Adds conversation history in the hosted demo.',
+      'Markdown, OCR and hybrid retrieval. Conversation history is planned for the hosted demo.',
     conversation:
-      'Multi-turn; eligible recent conversation can help resolve references.',
+      'Planned for the hosted demo: recent conversation can help resolve references.',
     stages: [
       {
         id: 'parse',
@@ -285,7 +285,7 @@ export const levels: LevelInfo[] = [
     summary:
       'Structured parsing, dense/sparse retrieval, reranking and parent context. Run this level locally.',
     conversation:
-      'Advanced uses the private local path. No hosted session or conversation history.',
+      'Advanced runs locally on your machine. No conversation history.',
     stages: [
       {
         id: 'parse',
@@ -414,7 +414,7 @@ export const levels: LevelInfo[] = [
       answer,
     ],
     limits: [
-      'No hosted Advanced session or conversation history.',
+      'Runs locally only, with no conversation history.',
       'Caption facts and answer groundedness are not semantically verified.',
       'The shortlist can yield fewer distinct surrounding passages.',
     ],
@@ -442,10 +442,15 @@ export const tradeoffs = [
   [
     'Conversation',
     'Independent questions',
-    'Recent conversation',
-    'No hosted conversation',
+    'Recent conversation (planned hosted demo)',
+    'No conversation history',
   ],
-  ['Availability', 'Hosted session', 'Hosted session', 'Private local setup'],
+  [
+    'Availability',
+    'Hosted demo (planned) · runs locally today',
+    'Hosted demo (planned) · runs locally today',
+    'Runs locally',
+  ],
 ];
 export const levelName = (id: string) =>
   levels.find((level) => level.id.toUpperCase() === id.toUpperCase())?.name ??
