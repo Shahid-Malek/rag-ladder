@@ -4,6 +4,7 @@ import Layout from '@/layouts/Layout.astro';
 import PageHeader from '@/components/PageHeader.astro';
 import ResultsWindow from '@/components/ResultsWindow';
 import { levels } from '@/data/levels';
+import { significanceNote } from '@/data/evaluation';
 import { results } from '@/data/results';
 const evidence = levels.map((level) => {
   const key = level.id.toUpperCase() as 'L1' | 'L2' | 'L3';
@@ -37,6 +38,11 @@ const evidence = levels.map((level) => {
     description="37 documents. 200 questions. Select the levels you want to inspect together. These results describe frozen retrieval with processing off."
   />
   <Section eyebrow="THE SAVED EVIDENCE" class="page-section">
+    <p class="mb-8 max-w-3xl text-body text-muted-foreground">
+      {significanceNote} A difference that is not distinguishable is not proof
+      of equal performance. Question-type findings are exploratory. Generated
+      answers and response speed are not ranked here.
+    </p>
     <ResultsWindow evidence={evidence} client:visible />
     <noscript>
       <p class="notice">

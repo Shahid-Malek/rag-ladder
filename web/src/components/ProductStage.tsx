@@ -1,4 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
+import { significanceNote } from '@/data/evaluation';
 import { withBase } from '@/lib/paths';
 import Stats2, { type LevelStat } from './ui/stats-2';
 export default function ProductStage({ stats }: { stats: LevelStat[] }) {
@@ -7,13 +8,14 @@ export default function ProductStage({ stats }: { stats: LevelStat[] }) {
       <div className="hero-stat-panel">
         <div className="mb-6 flex flex-wrap justify-between gap-3">
           <p className="eyebrow">SEARCH ACCURACY · HIT@1</p>
-          <span className="text-utility-nav">184 answerable</span>
         </div>
         <Stats2 stats={stats} compact />
       </div>
-      <p className="text-utility-nav text-muted-foreground mt-5">
-        Overall Hit@5 differences are not statistically distinguishable in this
-        dataset.
+      <p
+        className="text-body text-muted-foreground mt-5"
+        data-significance-note
+      >
+        {significanceNote}
       </p>
       <a
         className="pipeline-cta animated-button"

@@ -5,7 +5,11 @@ import PageHeader from '@/components/PageHeader.astro';
 import Stats2 from '@/components/ui/stats-2';
 import LevelTabs from '@/components/LevelTabs';
 import { levels, tradeoffs, levelName } from '@/data/levels';
-import { levelStats, evaluationNote } from '@/data/evaluation';
+import {
+  levelStats,
+  searchOnlyNote,
+  significanceNote,
+} from '@/data/evaluation';
 import { results, percent } from '@/data/results';
 import { withBase } from '@/lib/paths';
 const ids = ['L1', 'L2', 'L3'] as const;
@@ -32,7 +36,7 @@ const metrics = [
   <Section eyebrow="THE LADDER" class="page-section">
     <Stats2 stats={levelStats} />
     <p class="mt-6 max-w-3xl text-body text-muted-foreground">
-      {evaluationNote}
+      {significanceNote} {searchOnlyNote}
     </p>
     <div class="mt-10">
       <LevelTabs levels={levels} client:visible />

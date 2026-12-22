@@ -8,7 +8,7 @@ import HeroSwarm from '@/components/HeroSwarm';
 import AnimatedButton from '@/components/AnimatedButton.astro';
 import Stats2 from '@/components/ui/stats-2';
 import GitHubStars from '@/components/GitHubStars.astro';
-import { levelStats, evaluationNote } from '@/data/evaluation';
+import { levelStats } from '@/data/evaluation';
 import { withBase } from '@/lib/paths';
 ---
 
@@ -100,8 +100,10 @@ import { withBase } from '@/lib/paths';
       <p>Inspect the approach before deciding which complexity is useful.</p>
     </div>
     <Stats2 stats={levelStats} />
-    <p class="evaluation-note">{evaluationNote}</p>
-    <AnimatedButton href={withBase('/compare/')} class="pill pill-secondary">
+    <AnimatedButton
+      href={withBase('/compare/')}
+      class="pill pill-secondary mt-7"
+    >
       Compare the approaches <span aria-hidden="true">↗</span>
     </AnimatedButton>
   </Section>
@@ -246,12 +248,6 @@ import { withBase } from '@/lib/paths';
   .section-heading > p {
     max-width: 280px;
     color: var(--color-muted-foreground);
-  }
-  .evaluation-note {
-    max-width: 740px;
-    font-size: 14px;
-    color: var(--color-muted-foreground);
-    margin-block: 28px;
   }
   .checkpoint {
     padding-block: 72px;

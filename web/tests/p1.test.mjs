@@ -75,3 +75,47 @@ test('hero cards show MRR@5 and Recall@5 for each level', () => {
       );
     });
 });
+
+test('homepage carries one accurate significance note, right under the hero numbers', () => {
+  const home = read('index.html');
+  assert.equal((home.match(/data-significance-note/g) || []).length, 1);
+  const note = visible(
+    home.match(/<p[^>]*data-significance-note[\s\S]*?<\/p>/)[0],
+  );
+  assert.match(note, /184 answerable questions/);
+  assert.match(
+    note,
+    /gains over Naive in MRR@5 and Recall@5 are statistically distinguishable/,
+  );
+  assert.match(note, /Hit@5 differences are not/);
+  assert.match(note, /Hit@1 was not tested/);
+  assert.match(note, /longer passages/);
+  // No second note anywhere else on the page.
+  assert.equal(
+    (visible(home).match(/statistically|significan/gi) || []).length,
+    1,
+  );
+  assert.ok(
+    home.indexOf('data-significance-note') > home.indexOf('hero-stat-panel') &&
+      home.indexOf('data-significance-note') < home.indexOf('pipeline-cta'),
+  );
+  // Compare and Results keep a full note.
+  for (const file of ['compare/index.html', 'results/index.html'])
+    assert.ok(visible(read(file)).includes(note.trim()), file);
+});
+
+test('the published paired comparisons support the significance note', () => {
+  const verdict = (pair, name) =>
+    results.paired_comparisons.find(
+      (row) => row.comparison === pair && row.metric === name,
+    )?.verdict;
+  assert.equal(verdict('L3 minus L1', 'mrr@5'), 'distinguishable');
+  assert.equal(verdict('L3 minus L1', 'recall@5'), 'distinguishable');
+  for (const pair of ['L2 minus L1', 'L3 minus L1', 'L3 minus L2']) {
+    assert.equal(verdict(pair, 'hit@5'), 'not distinguishable');
+    assert.equal(verdict(pair, 'hit@1'), undefined);
+  }
+  assert.match(results.levels.L3.configuration, /parents up to 1500/);
+  assert.match(results.levels.L1.configuration, /up to 400/);
+  assert.match(results.levels.L2.configuration, /up to 400/);
+});

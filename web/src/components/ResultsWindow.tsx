@@ -134,16 +134,6 @@ function Content({ evidence }: { evidence: Evidence[] }) {
               <p className="mt-6 text-body">
                 These results describe frozen retrieval with processing off.
               </p>
-              <p className="mt-4 text-body">
-                Overall Hit@5 differences are not statistically distinguishable
-                in this dataset.
-              </p>
-              <p className="mt-4 text-body text-muted-foreground">
-                Saved pairwise difference intervals include zero; this does not
-                establish equal performance. Question-type findings are
-                exploratory. Generated answers and response speed are not ranked
-                here.
-              </p>
               <h3 className="mt-8 text-product-label">
                 Evidence coverage by question type
               </h3>
