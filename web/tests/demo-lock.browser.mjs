@@ -11,8 +11,6 @@ const browser = await playwright[process.env.BROWSER || 'chromium'].launch({
 const base = (
   process.env.TEST_BASE_URL || 'http://127.0.0.1:4321/rag-ladder/'
 ).replace(/\/$/, '');
-// The header star counter is the only request allowed; it is mocked so no real call leaves.
-const starApi = 'https://api.github.com/repos/Shahid-Malek/rag-ladder';
 let checks = 0;
 
 try {
@@ -45,12 +43,6 @@ try {
                 },
         });
       }, mode);
-      await context.route(starApi, (route) =>
-        route.fulfill({
-          contentType: 'application/json',
-          body: '{"stargazers_count":7}',
-        }),
-      );
       const page = await context.newPage();
       const errors = [],
         requests = [];
@@ -133,11 +125,7 @@ try {
         calls,
         ['absent', 'reduced', 'desktop'].includes(mode) ? [] : [35, 35, 35],
       );
-      assert.ok(requests.filter((url) => url === starApi).length <= 1);
-      assert.deepEqual(
-        requests.filter((url) => url !== starApi),
-        [],
-      );
+      assert.deepEqual(requests, []);
       assert.deepEqual(errors, []);
       assert.ok(
         await page.evaluate(

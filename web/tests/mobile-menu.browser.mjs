@@ -17,10 +17,7 @@ try {
     viewport: { width: 375, height: 812 },
     hasTouch: true,
   });
-  // Keep the test offline: stub the star count and the LinkedIn tab.
-  await context.route('https://api.github.com/**', (route) =>
-    route.fulfill({ json: { stargazers_count: 7 } }),
-  );
+  // Keep the test offline: stub the LinkedIn tab.
   await context.route('https://www.linkedin.com/**', (route) =>
     route.fulfill({ body: 'stub' }),
   );

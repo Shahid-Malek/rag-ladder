@@ -8,35 +8,29 @@ import { withBase } from '@/lib/paths';
 
 <Layout
   title="Cookies and browser storage"
-  description="RAG-Ladder sets no cookies. It keeps one item in localStorage: a cached GitHub star count."
+  description="RAG-Ladder sets no cookies and stores nothing in your browser."
 >
   <PageHeader
     eyebrow="LEGAL / COOKIES"
-    title="No cookies. One stored item."
-    description="Everything this site keeps in your browser is listed below."
+    title="No cookies. Nothing stored."
+    description="This site keeps nothing in your browser. One item from an earlier version may remain."
   />
   <Section eyebrow="COOKIES AND STORAGE" class="page-section prose">
-    <p class="text-muted-foreground">Last updated: 18 November 2026</p>
+    <p class="text-muted-foreground">Last updated: 22 December 2026</p>
     <h2>Cookies</h2>
     <p>The site sets no cookies.</p>
     <h2>Browser storage</h2>
     <p>
-      The site keeps one item in localStorage and nothing in sessionStorage. It
-      works the same if you clear or block storage.
+      The site stores nothing in your browser: no localStorage and no
+      sessionStorage items.
     </p>
-    <ul>
-      <li>
-        <strong>Key:</strong> <code>rag-ladder:github-stars:v1</code>
-      </li>
-      <li>
-        <strong>Purpose:</strong> the project’s public GitHub star count and
-        when it was fetched, so the count is not requested on every page.
-      </li>
-      <li>
-        <strong>Lifetime:</strong> reused for up to one hour, then refreshed.
-        Kept until you clear site data.
-      </li>
-    </ul>
+    <h2>An old item you may still have</h2>
+    <p>
+      An earlier version of the site saved the project’s public GitHub star
+      number in localStorage under the key{' '}
+      <code>rag-ladder:github-stars:v1</code>. It is no longer used and holds no
+      personal data. Clearing this site’s data in your browser removes it.
+    </p>
     <h2>No tracking</h2>
     <p>The site uses no advertising, analytics or session replay.</p>
     <h2>More</h2>

@@ -1,32 +1,87 @@
-import { ArrowUpRight } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { heroComparisons, levelStats } from '@/data/evaluation';
 import { withBase } from '@/lib/paths';
-import Stats2, { type LevelStat } from './ui/stats-2';
-export default function ProductStage({ stats }: { stats: LevelStat[] }) {
+
+// Every comparison is rendered in the same grid cell, so the largest one sets
+// the size. src/scripts/overview.ts moves `aria-hidden` between them.
+const Stack = ({ children }: { children: (index: number) => ReactNode }) =>
+  heroComparisons.map(({ heading }, index) => (
+    <span
+      key={heading}
+      data-comparison={index}
+      aria-hidden={index > 0 || undefined}
+    >
+      {children(index)}
+    </span>
+  ));
+
+export default function ProductStage() {
   return (
-    <div className="product-stage">
-      <div className="hero-stat-panel">
-        <div className="mb-6 flex flex-wrap justify-between gap-3">
-          <p className="eyebrow">FROZEN RETRIEVAL · HIT@5</p>
-          <span className="text-utility-nav">184 answerable</span>
-        </div>
-        <Stats2 stats={stats} compact />
-      </div>
-      <p className="text-utility-nav text-muted-foreground mt-5">
-        Overall Hit@5 differences are not statistically distinguishable in this
-        dataset.
+    <div className="hero-stat-panel">
+      <h2 className="comparison-stack">
+        <Stack>{(index) => heroComparisons[index].heading}</Stack>
+      </h2>
+      <p className="hero-summary comparison-stack">
+        <Stack>{(index) => heroComparisons[index].summary}</Stack>
       </p>
-      <a
-        className="pipeline-cta animated-button"
-        href={withBase('/pipeline/')}
-        data-astro-prefetch="viewport"
-      >
-        <span className="pipeline-cta-title">
-          Explore the pipelines <ArrowUpRight size={24} aria-hidden="true" />
-        </span>
-        <span className="text-body text-muted-foreground mt-4">
-          Pick Naive, Intermediate or Advanced and follow each stage.
-        </span>
-      </a>
+      <div className="stats-grid stats-compact reactive-group">
+        {levelStats.map(({ level, name }, column) => (
+          <a
+            key={level}
+            className="stat-card reactive-card"
+            data-reactive
+            href={withBase(`/${name.toLowerCase()}/?view=how-it-works`)}
+          >
+            <div className="stat-accent" aria-hidden="true" />
+            <span className="eyebrow">{name.toUpperCase()}</span>
+            <p className="stat-value comparison-stack">
+              <Stack>
+                {(index) => {
+                  const { heading, values } = heroComparisons[index];
+                  const { value, text, percent } = values[column];
+                  return (
+                    <>
+                      <span className="sr-only">
+                        {`${heading}: ${text}${percent ? ' percent' : ''}`}
+                      </span>
+                      <span aria-hidden="true">
+                        <span
+                          data-number={text}
+                          {...(index === 0 && {
+                            'data-countup': value * 100,
+                            'data-countup-key': `hero-${level}`,
+                          })}
+                        >
+                          {text}
+                        </span>
+                        {percent && <span className="stat-percent">%</span>}
+                      </span>
+                    </>
+                  );
+                }}
+              </Stack>
+            </p>
+          </a>
+        ))}
+      </div>
+      <div className="hero-controls" role="group" aria-label="Comparison shown">
+        {heroComparisons.map(({ heading, values }, index) => (
+          <button
+            type="button"
+            key={heading}
+            data-show-comparison={index}
+            data-announce={`${heading}: ${values
+              .map(
+                ({ text, percent }, column) =>
+                  `${levelStats[column].name} ${text}${percent ? ' percent' : ''}`,
+              )
+              .join(', ')}`}
+            aria-label={`Show ${heading.toLowerCase()}`}
+            aria-pressed={index === 0}
+          />
+        ))}
+      </div>
+      <p className="sr-only" role="status" />
     </div>
   );
 }

@@ -23,14 +23,11 @@ const contentId = info
     <Section eyebrow="CHOOSE A PIPELINE">
       <LevelChoices
         options={levels}
-        selected={[]}
+        selected={[levels[0].slug]}
         label="Choose a pipeline"
         controls={contentId}
         caption="Follow each stage"
       />
-      <p class="results-empty mt-8" data-explorer-empty role="status">
-        Choose a pipeline to explore.
-      </p>
     </Section>
   )}
   <div id={contentId} class="explorer-content" aria-busy="false">
@@ -46,11 +43,11 @@ const contentId = info
       <div class="skeleton-node mt-4"></div>
       <div class="skeleton-node mt-4"></div>
     </div>
-    {choices.map((level) => (
+    {choices.map((level, index) => (
       <div
         data-explorer-panel={level.slug}
         aria-label={`${level.name} pipeline`}
-        hidden={!info}
+        hidden={index > 0}
       >
         {level.slug === 'advanced' && (
           <div class="notice container mt-8">

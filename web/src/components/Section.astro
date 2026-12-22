@@ -1,6 +1,6 @@
 ---
 interface Props extends astroHTML.JSX.HTMLAttributes {
-  eyebrow: string;
+  eyebrow?: string;
   hero?: boolean;
   contained?: boolean;
 }
@@ -21,10 +21,12 @@ const {
 >
   <div class="section-line" aria-hidden="true"></div>
   <div class:list={['section-content', { container: contained }]}>
-    <div class="section-marker">
-      <span class="section-number" aria-hidden="true"></span>
-      <p class="eyebrow">{eyebrow}</p>
-    </div>
+    {eyebrow && (
+      <div class="section-marker">
+        <span class="section-number" aria-hidden="true" />
+        <p class="eyebrow">{eyebrow}</p>
+      </div>
+    )}
     <slot />
   </div>
 </section>
