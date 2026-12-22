@@ -119,3 +119,34 @@ test('the published paired comparisons support the significance note', () => {
   assert.match(results.levels.L1.configuration, /up to 400/);
   assert.match(results.levels.L2.configuration, /up to 400/);
 });
+
+test('retrieval time per query is shown by the hero numbers and in the Compare table', () => {
+  const expected = ids.map(seconds).map(duration);
+  const home = read('index.html');
+  cards(home)
+    .slice(0, 3)
+    .forEach((card, index) =>
+      assert.ok(visible(card).includes(`Time/query ${expected[index]}`), card),
+    );
+  const ratio = Number((seconds('L3') / seconds('L1')).toPrecision(2));
+  assert.equal(ratio, 120);
+  assert.ok(
+    visible(home).includes(`takes about ${ratio} times as long as Naive`),
+  );
+  const compare = read('compare/index.html');
+  const row = compare.match(
+    /<tr>\s*<th scope="row">Retrieval time per query[\s\S]*?<\/tr>/,
+  );
+  assert.ok(row, 'Compare has no speed row');
+  assert.deepEqual(
+    [...row[0].matchAll(/<td[^>]*>([^<]+)<\/td>/g)].map((cell) => cell[1]),
+    expected.map((value) => `about ${value}`),
+  );
+  const label =
+    'Mean local retrieval time from the saved evaluation run. Not a benchmark; answer generation is not included.';
+  for (const page of [home, compare]) assert.ok(visible(page).includes(label));
+  assert.match(
+    visible(read('results/index.html')),
+    /response speed are not ranked here/,
+  );
+});

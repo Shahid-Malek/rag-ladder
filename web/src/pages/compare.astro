@@ -9,6 +9,8 @@ import {
   levelStats,
   searchOnlyNote,
   significanceNote,
+  speedNote,
+  speedTradeoff,
 } from '@/data/evaluation';
 import { results, percent } from '@/data/results';
 import { withBase } from '@/lib/paths';
@@ -84,10 +86,19 @@ const metrics = [
               </td>
             ))}
           </tr>
+          <tr>
+            <th scope="row">Retrieval time per query</th>
+            {levelStats.map((stat) => (
+              <td class="statistic">about {stat.time}</td>
+            ))}
+          </tr>
         </tbody>
       </table>
     </div>
     <p class="mt-5 text-body text-muted-foreground">
+      {speedNote} {speedTradeoff}
+    </p>
+    <p class="mt-4 text-body text-muted-foreground">
       Hit@5 requires the evaluator’s complete evidence rule. Recall@5 is keyword
       coverage; evidence coverage credits complete required entries. MRR@5 is
       the saved evaluator’s reciprocal-rank metric. Advanced Hit@10 is not

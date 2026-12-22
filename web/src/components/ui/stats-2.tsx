@@ -6,6 +6,7 @@ export interface LevelStat {
   hit1: number;
   mrr5: number;
   recall5: number;
+  time: string;
   description: string;
 }
 export default function Stats2({
@@ -58,6 +59,10 @@ export default function Stats2({
               <div>
                 <dt>Recall@5</dt>
                 <dd>{(stat.recall5 * 100).toFixed(1)}%</dd>
+              </div>
+              <div>
+                <dt>Time/query</dt>
+                <dd>{stat.time}</dd>
               </div>
             </dl>
           ) : (

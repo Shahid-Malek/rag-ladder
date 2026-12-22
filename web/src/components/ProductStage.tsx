@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
-import { significanceNote } from '@/data/evaluation';
+import { significanceNote, speedNote, speedTradeoff } from '@/data/evaluation';
 import { withBase } from '@/lib/paths';
 import Stats2, { type LevelStat } from './ui/stats-2';
 export default function ProductStage({ stats }: { stats: LevelStat[] }) {
@@ -17,6 +17,8 @@ export default function ProductStage({ stats }: { stats: LevelStat[] }) {
       >
         {significanceNote}
       </p>
+      <p className="mt-5">{speedTradeoff}</p>
+      <p className="text-utility-nav text-muted-foreground mt-2">{speedNote}</p>
       <a
         className="pipeline-cta animated-button"
         href={withBase('/pipeline/')}
