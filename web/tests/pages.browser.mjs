@@ -113,6 +113,24 @@ async function homeHero(context, width) {
         labelsFit: [...document.querySelectorAll('#hero .stat-card')].every(
           (card) => card.scrollWidth <= card.clientWidth,
         ),
+        // Title and number sit in the middle of the card, as one group.
+        cardOffsets: [...document.querySelectorAll('#hero .stat-card')].flatMap(
+          (card) => {
+            const edge = card.getBoundingClientRect();
+            const title = card
+              .querySelector('.eyebrow')
+              .getBoundingClientRect();
+            const value = card
+              .querySelector('.stat-value')
+              .getBoundingClientRect();
+            const across = ({ left, right }) => (left + right) / 2;
+            return [
+              across(title) - across(edge),
+              across(value) - across(edge),
+              (title.top + value.bottom) / 2 - middle(edge),
+            ].map(Math.abs);
+          },
+        ),
         // No empty band above or below the content.
         gaps: [
           box('.hero-grid').top - box('#hero').top,
@@ -133,6 +151,10 @@ async function homeHero(context, width) {
     assert.equal(layout.values.length, 3);
     for (const value of layout.values)
       assert.deepEqual(value, { oneLine: true, fits: true }, `${width}px`);
+    assert.ok(
+      Math.max(...layout.cardOffsets) <= 3,
+      `${width}px off centre: ${layout.cardOffsets}`,
+    );
     assert.ok(layout.labelsFit, `${width}px: a card overflows`);
     assert.ok(Math.max(...layout.gaps) <= 80, `${width}px: ${layout.gaps}`);
     if (width > 1000) assert.ok(layout.offCentre < 2, `${layout.offCentre}px`);

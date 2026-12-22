@@ -798,7 +798,9 @@ pre {
 }
 .stats-compact .stat-card {
   --pad: 16px;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
   min-height: 180px;
 }
 /* Sized to the panel, so the number fits its card. */
@@ -827,15 +829,14 @@ pre {
   font-weight: 600;
   line-height: 1.13;
 }
-/* A narrow panel gets one row per level: name left, number right. */
+/* A narrow panel gets one card per row. */
 @container (max-width: 430px) {
   .stats-compact {
     grid-template-columns: 1fr;
   }
   .stats-compact .stat-card {
     --pad: 20px;
-    flex-direction: row;
-    align-items: center;
+    gap: 10px;
     min-height: 0;
   }
   .stats-compact .stat-value {
