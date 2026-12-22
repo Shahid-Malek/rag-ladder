@@ -264,3 +264,20 @@ test('privacy and cookie pages describe today’s storage and the retired item',
       file,
     );
 });
+
+test('"Local only" badges appear only where a level is chosen or explained', () => {
+  const badges = (html) => (html.match(/class="local-tag"/g) || []).length;
+  const main = (file) => read(file).match(/<main[\s\S]*<\/main>/)[0];
+  const home = read('index.html');
+  assert.equal(badges(home.match(/<header[\s\S]*?<\/header>/)[0]), 2);
+  assert.equal(badges(home.match(/<footer[\s\S]*<\/footer>/)[0]), 0);
+  // One full-size Advanced card on the homepage and on Compare.
+  assert.equal(badges(main('index.html')), 1);
+  assert.equal(badges(cards(home)[5]), 1);
+  assert.equal(badges(main('compare/index.html')), 1);
+  assert.equal(badges(cards(read('compare/index.html'))[2]), 1);
+  assert.equal(badges(main('results/index.html')), 1);
+  assert.equal(badges(main('pipeline/index.html')), 1);
+  assert.ok(badges(main('advanced/index.html')) >= 1);
+  assert.match(visible(home), /Advanced can only be run locally\./);
+});

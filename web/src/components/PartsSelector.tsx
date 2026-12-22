@@ -56,7 +56,6 @@ function Content({ stats }: { stats: LevelStat[] }) {
             onClick={() => setActive(i)}
           >
             {stat.name}
-            {i === 2 && <small className="local-tag">Local only</small>}
           </button>
         ))}
       </SlidingToggle>

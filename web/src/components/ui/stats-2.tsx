@@ -30,7 +30,7 @@ export default function Stats2({
           <div className="stat-accent" aria-hidden="true" />
           <div className="flex flex-wrap items-center gap-2">
             <span className="eyebrow">{stat.name.toUpperCase()}</span>
-            {stat.level === 'L3' && (
+            {!compact && stat.level === 'L3' && (
               <small className="local-tag">Local only</small>
             )}
           </div>

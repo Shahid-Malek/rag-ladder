@@ -32,9 +32,6 @@ function Content({ levels }: { levels: LevelInfo[] }) {
             onClick={() => select(i)}
           >
             {level.name}
-            {level.id === 'l3' && (
-              <small className="local-tag">Local only</small>
-            )}
           </button>
         ))}
       </SlidingToggle>
@@ -53,7 +50,6 @@ function Content({ levels }: { levels: LevelInfo[] }) {
           href={withBase(`/${level.slug}/?view=how-it-works`)}
         >
           Explore {level.name}
-          {level.id === 'l3' && <small className="local-tag">Local only</small>}
         </a>
       </div>
     </>
