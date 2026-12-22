@@ -36,9 +36,16 @@ const duration = (value) =>
   value < 1 ? `${Math.round(value * 1000)} ms` : `${value.toFixed(1)} s`;
 const cards = (html) =>
   [...html.matchAll(/<a class="stat-card[\s\S]*?<\/a>/g)].map(([card]) => card);
+const hero = () =>
+  read('index.html').match(/<section[^>]*id="hero"[\s\S]*?<\/section>/)[0];
 
 test('published numbers are the ones the copy was written for', () => {
   const table = (name) => ids.map((id) => metric(id, name));
+  assert.deepEqual(table('location_hit@5').map(percent), [
+    '79.9',
+    '87.0',
+    '90.8',
+  ]);
   assert.deepEqual(table('hit@1').map(percent), ['46.2', '45.1', '59.8']);
   assert.deepEqual(
     table('mrr@5').map((value) => value.toFixed(2)),
@@ -48,60 +55,94 @@ test('published numbers are the ones the copy was written for', () => {
   assert.deepEqual(ids.map(seconds).map(duration), ['16 ms', '48 ms', '1.9 s']);
 });
 
-test('every level card leads with Hit@1 from final_results.json', () => {
+test('every level card leads with the right-page score from final_results.json', () => {
   const home = cards(read('index.html'));
   const compare = cards(read('compare/index.html'));
   assert.equal(home.length, 6);
   assert.equal(compare.length, 3);
   [...home, ...compare].forEach((card, index) => {
-    const value = metric(ids[index % 3], 'hit@1');
-    assert.match(card, new RegExp(`>${percent(value)} percent Hit at 1<`));
+    const value = metric(ids[index % 3], 'location_hit@5');
+    assert.match(card, new RegExp(`>${percent(value)} percent<`));
     assert.match(card, new RegExp(`data-countup="${value * 100}"`));
-    assert.match(visible(card), /Hit@1/);
-    assert.doesNotMatch(card, /Hit@5|Hit at 5/);
+    assert.match(visible(card), /Found the right page/);
+    assert.doesNotMatch(card, /Hit@|Hit at/);
   });
+  // The full-size cards keep their description and link text.
+  [...home.slice(3), ...compare].forEach((card) =>
+    assert.match(visible(card), /Explore (Naive|Intermediate|Advanced)/),
+  );
 });
 
-test('hero cards show MRR@5 and Recall@5 for each level', () => {
-  cards(read('index.html'))
-    .slice(0, 3)
-    .forEach((card, index) => {
-      const copy = visible(card);
-      const id = ids[index];
-      assert.ok(copy.includes(`MRR@5 ${metric(id, 'mrr@5').toFixed(2)}`), copy);
-      assert.ok(
-        copy.includes(`Recall@5 ${percent(metric(id, 'recall@5'))}%`),
-        copy,
-      );
-    });
-});
-
-test('homepage carries one accurate significance note, right under the hero numbers', () => {
-  const home = read('index.html');
-  assert.equal((home.match(/data-significance-note/g) || []).length, 1);
-  const note = visible(
-    home.match(/<p[^>]*data-significance-note[\s\S]*?<\/p>/)[0],
+test('hero shows one heading and exactly three statistics, nothing else', () => {
+  const panel = hero().match(/<div class="hero-stat-panel">[\s\S]*$/)[0];
+  const stats = cards(panel);
+  assert.equal(stats.length, 3);
+  assert.equal((hero().match(/data-countup=/g) || []).length, 3);
+  // Drop the screen-reader copy to get what a sighted visitor sees.
+  const seen = visible(
+    panel.replace(/<(\w+) class="sr-only">[\s\S]*?<\/\1>/g, ''),
   );
-  assert.match(note, /184 answerable questions/);
-  assert.match(
-    note,
-    /gains over Naive in MRR@5 and Recall@5 are statistically distinguishable/,
-  );
-  assert.match(note, /Hit@5 differences are not/);
-  assert.match(note, /Hit@1 was not tested/);
-  assert.match(note, /longer passages/);
-  // No second note anywhere else on the page.
+  const names = ['Naive', 'Intermediate', 'Advanced'];
   assert.equal(
-    (visible(home).match(/statistically|significan/gi) || []).length,
-    1,
+    seen.replace(/\s+/g, ''),
+    'Foundtherightpage' +
+      ids
+        .map(
+          (id, index) =>
+            names[index].toUpperCase() +
+            percent(metric(id, 'location_hit@5')) +
+            '%',
+        )
+        .join(''),
   );
+  stats.forEach((card, index) =>
+    assert.ok(
+      card.includes(
+        `href="/rag-ladder/${names[index].toLowerCase()}/?view=how-it-works"`,
+      ),
+    ),
+  );
+});
+
+test('hero keeps its headline, description and four buttons without the extra lines', () => {
+  const copy = visible(hero());
+  assert.match(copy, /Same notes\. Three ways to answer\./);
+  assert.match(copy, /Which search method finds the right page/);
+  const actions = hero().match(/<div class="hero-actions"[\s\S]*?<\/div>/)[0];
+  assert.deepEqual(
+    [...actions.matchAll(/<a [\s\S]*?<\/a>/g)].map(([a]) => visible(a).trim()),
+    ['Naive', 'Intermediate', 'Advanced', 'See the results'],
+  );
+  assert.doesNotMatch(
+    copy,
+    /can only be run locally|STUDENT-NOTES|STEP BY STEP|Explore the (ladder|pipelines)/i,
+  );
+  assert.doesNotMatch(hero(), /section-marker/);
+});
+
+test('significance and speed notes appear on Compare and not on the homepage', () => {
+  const home = visible(read('index.html'));
+  assert.doesNotMatch(
+    home,
+    /statistically|significan|answerable questions|times as long|retrieval time|Time\/query|\d m?s\b/i,
+  );
+  const compare = visible(read('compare/index.html'));
+  const note =
+    'Measured on 184 answerable questions. Advanced’s gains over Naive in MRR@5 and Recall@5 are statistically distinguishable; the Hit@5 differences are not, and Hit@1 was not tested. Advanced can also return longer passages than the other two levels, which can help its scores.';
+  assert.ok(compare.includes(note));
+  assert.ok(visible(read('results/index.html')).includes(note));
+  assert.match(
+    compare,
+    /Right page found has no published significance test either, and Advanced’s longer passages can help that score too\./,
+  );
+  const ratio = Number((seconds('L3') / seconds('L1')).toPrecision(2));
+  assert.equal(ratio, 120);
+  assert.ok(compare.includes(`takes about ${ratio} times as long as Naive`));
   assert.ok(
-    home.indexOf('data-significance-note') > home.indexOf('hero-stat-panel') &&
-      home.indexOf('data-significance-note') < home.indexOf('pipeline-cta'),
+    compare.includes(
+      'Mean local retrieval time from the saved evaluation run. Not a benchmark; answer generation is not included.',
+    ),
   );
-  // Compare and Results keep a full note.
-  for (const file of ['compare/index.html', 'results/index.html'])
-    assert.ok(visible(read(file)).includes(note.trim()), file);
 });
 
 test('the published paired comparisons support the significance note', () => {
@@ -114,37 +155,38 @@ test('the published paired comparisons support the significance note', () => {
   for (const pair of ['L2 minus L1', 'L3 minus L1', 'L3 minus L2']) {
     assert.equal(verdict(pair, 'hit@5'), 'not distinguishable');
     assert.equal(verdict(pair, 'hit@1'), undefined);
+    assert.equal(verdict(pair, 'location_hit@5'), undefined);
   }
   assert.match(results.levels.L3.configuration, /parents up to 1500/);
   assert.match(results.levels.L1.configuration, /up to 400/);
   assert.match(results.levels.L2.configuration, /up to 400/);
 });
 
-test('retrieval time per query is shown by the hero numbers and in the Compare table', () => {
-  const expected = ids.map(seconds).map(duration);
-  const home = read('index.html');
-  cards(home)
-    .slice(0, 3)
-    .forEach((card, index) =>
-      assert.ok(visible(card).includes(`Time/query ${expected[index]}`), card),
-    );
-  const ratio = Number((seconds('L3') / seconds('L1')).toPrecision(2));
-  assert.equal(ratio, 120);
-  assert.ok(
-    visible(home).includes(`takes about ${ratio} times as long as Naive`),
-  );
+test('Compare table keeps every metric and the retrieval time per query', () => {
   const compare = read('compare/index.html');
-  const row = compare.match(
-    /<tr>\s*<th scope="row">Retrieval time per query[\s\S]*?<\/tr>/,
-  );
-  assert.ok(row, 'Compare has no speed row');
+  const row = (label) => {
+    const match = compare.match(
+      new RegExp(`<tr>\\s*<th scope="row">${label}</th>[\\s\\S]*?</tr>`),
+    );
+    assert.ok(match, `Compare has no "${label}" row`);
+    return [...match[0].matchAll(/<td[^>]*>([^<]+)<\/td>/g)].map((c) => c[1]);
+  };
+  const percents = (name) => ids.map((id) => `${percent(metric(id, name))}%`);
   assert.deepEqual(
-    [...row[0].matchAll(/<td[^>]*>([^<]+)<\/td>/g)].map((cell) => cell[1]),
-    expected.map((value) => `about ${value}`),
+    row('Right page found \\(top 5\\)'),
+    percents('location_hit@5'),
   );
-  const label =
-    'Mean local retrieval time from the saved evaluation run. Not a benchmark; answer generation is not included.';
-  for (const page of [home, compare]) assert.ok(visible(page).includes(label));
+  assert.deepEqual(row('hit@1'), percents('hit@1'));
+  assert.deepEqual(row('recall@5'), percents('recall@5'));
+  assert.deepEqual(
+    row('mrr@5'),
+    ids.map((id) => metric(id, 'mrr@5').toFixed(4)),
+  );
+  assert.deepEqual(
+    row('Retrieval time per query'),
+    ids.map((id) => `about ${duration(seconds(id))}`),
+  );
+  assert.doesNotMatch(visible(compare), /location_hit/);
   assert.match(
     visible(read('results/index.html')),
     /response speed are not ranked here/,
@@ -170,17 +212,28 @@ test('no page uses evaluation jargon in copy, captions or meta descriptions', ()
     );
 });
 
-test('metrics are explained in visible text', () => {
-  assert.ok(
-    visible(read('index.html')).includes(
-      'Hit@1: how often the first result contained all the evidence needed to answer.',
-    ),
-  );
+test('metrics are explained in visible text on Compare', () => {
   const compare = read('compare/index.html');
   const terms = [...compare.matchAll(/<dt[^>]*>([^<]+)<\/dt>/g)].map(
     (term) => term[1],
   );
-  assert.deepEqual(terms, ['Hit@1', 'Hit@5', 'MRR@5', 'Recall@5']);
+  assert.deepEqual(terms, [
+    'Right page found',
+    'Hit@1',
+    'Hit@5',
+    'MRR@5',
+    'Recall@5',
+  ]);
+  assert.ok(
+    visible(compare).includes(
+      'How often the top 5 results included the page, or every page, needed to answer. Measured on 184 answerable questions.',
+    ),
+  );
+  assert.ok(
+    visible(compare).includes(
+      'How often the first result contained all the evidence needed to answer.',
+    ),
+  );
 });
 
 test('homepage intro is plain English and promises no live demo', () => {
@@ -279,5 +332,4 @@ test('"Local only" badges appear only where a level is chosen or explained', () 
   assert.equal(badges(main('results/index.html')), 1);
   assert.equal(badges(main('pipeline/index.html')), 1);
   assert.ok(badges(main('advanced/index.html')) >= 1);
-  assert.match(visible(home), /Advanced can only be run locally\./);
 });

@@ -3,9 +3,7 @@ import { withBase } from '@/lib/paths';
 export interface LevelStat {
   level: 'L1' | 'L2' | 'L3';
   name: string;
-  hit1: number;
-  mrr5: number;
-  recall5: number;
+  rightPage: number;
   time: string;
   description: string;
 }
@@ -36,36 +34,29 @@ export default function Stats2({
           </div>
           <p className="stat-value">
             <span className="sr-only">
-              {`${(stat.hit1 * 100).toFixed(1)} percent Hit at 1`}
+              {`${(stat.rightPage * 100).toFixed(1)} percent`}
             </span>
             <span
-              data-countup={stat.hit1 * 100}
+              data-countup={stat.rightPage * 100}
               data-countup-key={`${compact ? 'hero' : 'ladder'}-${stat.level}`}
               aria-hidden="true"
             >
-              {(stat.hit1 * 100).toFixed(1)}
+              {(stat.rightPage * 100).toFixed(1)}
             </span>
             <span className="stat-percent" aria-hidden="true">
               %
             </span>
           </p>
-          <p className="text-utility-nav text-muted-foreground mt-2">Hit@1</p>
-          {compact ? (
-            <dl className="stat-secondary">
-              <div>
-                <dt>MRR@5</dt>
-                <dd>{stat.mrr5.toFixed(2)}</dd>
-              </div>
-              <div>
-                <dt>Recall@5</dt>
-                <dd>{(stat.recall5 * 100).toFixed(1)}%</dd>
-              </div>
-              <div>
-                <dt>Time/query</dt>
-                <dd>{stat.time}</dd>
-              </div>
-            </dl>
-          ) : (
+          <p
+            className={
+              compact
+                ? 'sr-only'
+                : 'text-utility-nav text-muted-foreground mt-2'
+            }
+          >
+            Found the right page
+          </p>
+          {!compact && (
             <>
               <p className="mt-6 mb-8 text-body text-muted-foreground">
                 {stat.description}

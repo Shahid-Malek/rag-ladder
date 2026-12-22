@@ -9,9 +9,7 @@ const scores = (level: LevelStat['level']) => {
   const seconds = querySeconds(level);
   return {
     level,
-    hit1: metrics['hit@1'],
-    mrr5: metrics['mrr@5'],
-    recall5: metrics['recall@5'],
+    rightPage: metrics['location_hit@5'],
     time:
       seconds < 1
         ? `${Math.round(seconds * 1000)} ms`
@@ -46,6 +44,10 @@ export const searchOnlyNote =
 // Verdicts: results/comparison_table.md, "Existing paired comparisons". Hit@1 has no paired test.
 // Passage caps: 1,500 tokens for Advanced's parents, 400 for the other levels' chunks.
 export const significanceNote = `Measured on ${results.n_answerable} answerable questions. Advanced’s gains over Naive in MRR@5 and Recall@5 are statistically distinguishable; the Hit@5 differences are not, and Hit@1 was not tested. Advanced can also return longer passages than the other two levels, which can help its scores.`;
+
+// comparison_table.md has no paired comparison for location_hit@5.
+export const rightPageNote =
+  'Right page found has no published significance test either, and Advanced’s longer passages can help that score too.';
 
 export const speedNote =
   'Mean local retrieval time from the saved evaluation run. Not a benchmark; answer generation is not included.';

@@ -15,13 +15,7 @@ import { withBase } from '@/lib/paths';
   title="Same notes. Three ways to answer."
   description="Compare Naive, Intermediate and Advanced retrieval with student notes and inspect the saved evidence."
 >
-  <Section
-    eyebrow="A STUDENT-NOTES RAG DEMO"
-    hero
-    contained={false}
-    class="stage hero"
-    id="hero"
-  >
+  <Section hero contained={false} class="stage hero" id="hero">
     <HeroSwarm client:media="(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)" />
     <div class="container hero-grid">
       <div class="hero-copy">
@@ -61,19 +55,8 @@ import { withBase } from '@/lib/paths';
             See the results
           </AnimatedButton>
         </div>
-        <p class="text-utility-nav text-muted-foreground mt-4">
-          Advanced can only be run locally.
-        </p>
       </div>
-      <div>
-        <ProductStage stats={levelStats} />
-      </div>
-    </div>
-    <div class="container hero-bottom">
-      <span>RETRIEVAL-AUGMENTED GENERATION, STEP BY STEP</span>
-      <a href="#levels">
-        Explore the ladder <span aria-hidden="true">↓</span>
-      </a>
+      <ProductStage stats={levelStats} />
     </div>
   </Section>
   <Section eyebrow="THE LADDER" class="levels" id="levels" data-spy="levels">
@@ -131,32 +114,11 @@ import { withBase } from '@/lib/paths';
   </Section>
 </Layout>
 <style>
-  .hero {
-    padding-top: 58px;
-  }
   .hero-grid {
     display: grid;
     grid-template-columns: 1fr 1.02fr;
     gap: 64px;
-    padding-bottom: 72px;
-    align-items: start;
-  }
-  .hero-copy {
-    padding-top: 28px;
-  }
-  .hero-eyebrow {
-    display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 32px;
-    color: var(--color-foreground);
-    opacity: 0.7;
-  }
-  .hero-rule {
-    display: block;
-    width: 28px;
-    height: 1px;
-    background: var(--color-primary);
   }
   h1 {
     color: var(--color-foreground);
@@ -178,24 +140,6 @@ import { withBase } from '@/lib/paths';
   }
   .hero-actions .pill {
     min-height: 48px;
-  }
-  .hero-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    border-top: 1px solid var(--color-border);
-    padding-block: 20px;
-    font-size: 12px;
-    color: var(--color-muted-foreground);
-  }
-  .hero-bottom a {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    gap: 12px;
-    color: var(--color-foreground);
-    text-decoration: none;
   }
   .levels {
     padding-block: 112px;
@@ -251,30 +195,10 @@ import { withBase } from '@/lib/paths';
       grid-template-columns: 1fr;
       gap: 48px;
     }
-    .hero-copy {
-      padding-top: 0;
-    }
-    .hero {
-      padding-top: 40px;
-    }
   }
   @media (max-width: 767px) {
-    .hero-grid {
-      grid-template-columns: 1fr;
-      gap: 48px;
-      padding-bottom: 32px;
-    }
-    .hero {
-      padding-top: 32px;
-    }
     h1 {
       font-size: clamp(3rem, 12vw, 5rem);
-    }
-    .hero-eyebrow {
-      margin-bottom: 24px;
-    }
-    .hero-bottom > span {
-      max-width: 160px;
     }
     .levels {
       padding-block: 64px;

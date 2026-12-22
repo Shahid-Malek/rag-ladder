@@ -698,7 +698,6 @@ pre {
 }
 .hero {
   position: relative;
-  min-height: 100svh;
   isolation: isolate;
 }
 .hero-swarm {
@@ -708,9 +707,6 @@ pre {
   z-index: -1;
   opacity: 0.25;
   overflow: hidden;
-}
-.hero .hero-grid {
-  align-items: center;
 }
 .rotating-headline {
   display: inline-block;
@@ -802,46 +798,49 @@ pre {
 }
 .stats-compact .stat-card {
   --pad: 16px;
-  --r-inner: 8px;
-  min-height: 200px;
-}
-.stats-compact .stat-value {
-  font-size: clamp(28px, 3vw, 42px);
-}
-.stats-compact .eyebrow {
-  font-size: 10px;
-}
-.stat-secondary {
-  margin: auto 0 0;
-  padding-top: 20px;
-  font-size: 12px;
-  line-height: 1.33;
-}
-.stat-secondary > div {
-  display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
-  column-gap: 8px;
-  padding-block: 8px;
-  border-top: 1px solid var(--color-border);
+  min-height: 180px;
 }
-.stat-secondary > div:last-child {
-  padding-bottom: 0;
-}
-.stat-secondary dt {
-  color: var(--color-muted-foreground);
-}
-.stat-secondary dd {
+/* Sized to the panel, so the number fits its card. */
+.stats-compact .stat-value {
   margin: 0;
-  font-weight: 600;
+  font-size: clamp(36px, 9.5cqi, 64px);
+}
+.stats-compact .stat-card:last-child {
+  border-color: var(--color-primary);
+}
+.stats-compact .stat-card:last-child .stat-value {
+  color: var(--color-primary);
 }
 .hero-stat-panel {
+  container-type: inline-size;
   --pad: 20px;
   --r-inner: 24px;
   padding: var(--pad);
   border: 1px solid var(--color-border);
   border-radius: calc(var(--r-inner) + var(--pad));
   background: var(--color-panel);
+}
+.hero-stat-panel h2 {
+  margin: 8px 4px 24px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.13;
+}
+/* A narrow panel gets one row per level: name left, number right. */
+@container (max-width: 430px) {
+  .stats-compact {
+    grid-template-columns: 1fr;
+  }
+  .stats-compact .stat-card {
+    --pad: 20px;
+    flex-direction: row;
+    align-items: center;
+    min-height: 0;
+  }
+  .stats-compact .stat-value {
+    font-size: 48px;
+  }
 }
 .pipeline-details {
   --pad: 20px;
@@ -917,23 +916,6 @@ pre {
   .stats-grid:not(.stats-compact) {
     grid-template-columns: 1fr;
   }
-  .stats-compact .stat-card {
-    --pad: 12px;
-    min-height: 175px;
-  }
-  .stats-compact {
-    gap: 7px;
-  }
-  .stats-compact .stat-value {
-    font-size: 28px;
-  }
-  /* Three cards share a phone's width: stack each label over its value. */
-  .stat-secondary > div {
-    flex-direction: column;
-  }
-  .stat-secondary dd {
-    font-size: 14px;
-  }
   .hero-stat-panel {
     --pad: 12px;
   }
@@ -1001,7 +983,6 @@ pre {
     border-color 200ms,
     box-shadow 200ms;
 }
-/* Same lift and blue border as the hero "Explore the pipelines" card. */
 .result-choice:is(:hover, :focus-visible) {
   border-color: var(--color-primary);
   background: var(--color-card);
@@ -1226,11 +1207,6 @@ pre {
   > :is([aria-current='page'], [aria-pressed='true'], [aria-selected='true']) {
   background: var(--color-primary);
 }
-.stats-compact .stat-card > .flex {
-  min-height: 32px;
-  align-content: start;
-  align-items: start;
-}
 .levels > .pill {
   align-self: flex-start;
 }
@@ -1322,34 +1298,6 @@ html[data-tab-hidden] .marquee-track,
     padding-inline: 24px;
   }
 }
-.pipeline-cta {
-  --pad: 24px;
-  --r-inner: 14px;
-  display: flex;
-  flex-direction: column;
-  margin-top: 20px;
-  padding: var(--pad);
-  min-height: 150px;
-  border: 1px solid var(--color-border);
-  border-radius: calc(var(--r-inner) + var(--pad));
-  background: var(--color-card);
-  text-decoration: none;
-}
-.pipeline-cta:hover {
-  border-color: var(--color-primary);
-  background: var(--color-accent);
-}
-.pipeline-cta-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  font-size: 24px;
-  font-weight: 600;
-}
-.pipeline-cta:hover svg {
-  transform: translate(3px, -3px);
-}
 .explorer-content {
   position: relative;
   min-width: 0;
@@ -1433,8 +1381,10 @@ html[data-tab-hidden] .marquee-track,
 main {
   counter-reset: section;
 }
-.section-block {
+.section-marker {
   counter-increment: section;
+}
+.section-block {
   position: relative;
   padding-block: clamp(48px, 6vw, 80px);
   background: var(--color-background);
@@ -1485,7 +1435,6 @@ main {
     opacity: 1;
   }
 }
-.section-block.hero > .section-content > .section-marker,
 .section-block.tech-banner > .section-content > .section-marker {
   width: min(1200px, calc(100% - 48px));
   margin-inline: auto;
@@ -1523,7 +1472,6 @@ main {
   margin-bottom: 24px;
 }
 @media (max-width: 767px) {
-  .section-block.hero > .section-content > .section-marker,
   .section-block.tech-banner > .section-content > .section-marker {
     width: calc(100% - 32px);
   }
@@ -1675,7 +1623,6 @@ main {
   margin: 0;
   background: var(--section-surface);
 }
-.section-block.hero > .section-content > .section-marker,
 .section-block.tech-banner > .section-content > .section-marker {
   width: max-content;
   margin: 0;

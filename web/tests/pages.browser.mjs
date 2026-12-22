@@ -77,6 +77,70 @@ const pipelinePanels = (page) =>
 const islandReady = (page) =>
   page.waitForSelector('astro-island:not([ssr]) [data-level-choice]');
 
+async function homeHero(context, width) {
+  await visit(context, '', async (page) => {
+    // The count-up has to finish on the real numbers.
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll('#hero [data-countup]')]
+          .map((value) => value.textContent)
+          .join() === '79.9,87.0,90.8',
+    );
+    const layout = await page.evaluate(() => {
+      const box = (selector) =>
+        document.querySelector(selector).getBoundingClientRect();
+      const middle = ({ top, height }) => top + height / 2;
+      return {
+        values: [...document.querySelectorAll('#hero .stat-value')].map(
+          (value) => {
+            const parts = [...value.querySelectorAll('[aria-hidden]')].map(
+              (part) => part.getBoundingClientRect(),
+            );
+            const card = value.closest('.stat-card');
+            const style = getComputedStyle(card);
+            const edge = card.getBoundingClientRect();
+            return {
+              // Number and percent sign share a line inside the padding.
+              oneLine: parts[1].left >= parts[0].right - 2,
+              fits:
+                parts[0].left >=
+                  edge.left + parseFloat(style.paddingLeft) - 1 &&
+                parts[1].right <=
+                  edge.right - parseFloat(style.paddingRight) + 1,
+            };
+          },
+        ),
+        labelsFit: [...document.querySelectorAll('#hero .stat-card')].every(
+          (card) => card.scrollWidth <= card.clientWidth,
+        ),
+        // No empty band above or below the content.
+        gaps: [
+          box('.hero-grid').top - box('#hero').top,
+          box('#hero').bottom - box('.hero-grid').bottom,
+        ],
+        copyBottom: box('.hero-copy').bottom,
+        panelTop: box('.hero-stat-panel').top,
+        offCentre: Math.abs(
+          middle(box('.hero-copy')) - middle(box('.hero-stat-panel')),
+        ),
+        // Only sections that print a number may take one, so none is skipped.
+        counted: [...document.querySelectorAll('main *')].filter(
+          (element) => getComputedStyle(element).counterIncrement !== 'none',
+        ).length,
+        printed: document.querySelectorAll('main .section-number').length,
+      };
+    });
+    assert.equal(layout.values.length, 3);
+    for (const value of layout.values)
+      assert.deepEqual(value, { oneLine: true, fits: true }, `${width}px`);
+    assert.ok(layout.labelsFit, `${width}px: a card overflows`);
+    assert.ok(Math.max(...layout.gaps) <= 80, `${width}px: ${layout.gaps}`);
+    if (width > 1000) assert.ok(layout.offCentre < 2, `${layout.offCentre}px`);
+    else assert.ok(layout.panelTop > layout.copyBottom, 'cards above headline');
+    assert.equal(layout.counted, layout.printed);
+  });
+}
+
 async function selections(context) {
   await visit(context, 'results/', async (page) => {
     await islandReady(page);
@@ -126,11 +190,23 @@ try {
           reducedMotion,
         });
         for (const route of routes) await visit(context, route);
+        await homeHero(context, width);
         await selections(context);
         await context.close();
         console.log(`${width}px, motion ${reducedMotion}: passed`);
       }),
     ),
+  );
+  // The page container is narrowest relative to the two columns near 1001px.
+  await Promise.all(
+    [320, 767, 1000, 1001, 1024, 1440].map(async (width) => {
+      const context = await browser.newContext({
+        viewport: { width, height: 900 },
+        reducedMotion: 'reduce',
+      });
+      await homeHero(context, width);
+      await context.close();
+    }),
   );
   console.log('Every page and default selection passed.');
 } finally {

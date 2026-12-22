@@ -7,6 +7,7 @@ import LevelTabs from '@/components/LevelTabs';
 import { levels, tradeoffs, levelName } from '@/data/levels';
 import {
   levelStats,
+  rightPageNote,
   searchOnlyNote,
   significanceNote,
   speedNote,
@@ -26,6 +27,10 @@ const metrics = [
 ] as const;
 // Plain-English versions of DEFINITION in ../evaluate.py.
 const definitions = [
+  [
+    'Right page found',
+    `How often the top 5 results included the page, or every page, needed to answer. Measured on ${results.n_answerable} answerable questions.`,
+  ],
   [
     'Hit@1',
     'How often the first result contained all the evidence needed to answer.',
@@ -57,7 +62,7 @@ const definitions = [
   <Section eyebrow="THE LADDER" class="page-section">
     <Stats2 stats={levelStats} />
     <p class="mt-6 max-w-3xl text-body text-muted-foreground">
-      {significanceNote} {searchOnlyNote}
+      {significanceNote} {rightPageNote} {searchOnlyNote}
     </p>
     <div class="mt-10">
       <LevelTabs levels={levels} client:visible />
@@ -95,7 +100,11 @@ const definitions = [
         <tbody>
           {metrics.map((metric) => (
             <tr>
-              <th scope="row">{metric}</th>
+              <th scope="row">
+                {metric === 'location_hit@5'
+                  ? 'Right page found (top 5)'
+                  : metric}
+              </th>
               {ids.map((id) => (
                 <td class="statistic">
                   {metric === 'mrr@5'
@@ -127,9 +136,9 @@ const definitions = [
     </p>
     <p class="mt-4 text-body text-muted-foreground">
       Evidence coverage@5 is the average share of required evidence pieces found
-      complete. location_hit@5 checks only whether the right pages were
-      returned. Advanced Hit@10 is not measured because Advanced returns at most
-      five passages.
+      complete. Right page found checks only whether the right pages were
+      returned, not their text. Advanced Hit@10 is not measured because Advanced
+      returns at most five passages.
     </p>
   </Section>
   <Section eyebrow="TRADE-OFFS YOU CAN INSPECT" class="page-section">
