@@ -814,6 +814,30 @@ pre {
 .stats-compact .local-tag {
   font-size: 8px;
 }
+.stat-secondary {
+  margin: auto 0 0;
+  padding-top: 20px;
+  font-size: 12px;
+  line-height: 1.33;
+}
+.stat-secondary > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 8px;
+  padding-block: 8px;
+  border-top: 1px solid var(--color-border);
+}
+.stat-secondary > div:last-child {
+  padding-bottom: 0;
+}
+.stat-secondary dt {
+  color: var(--color-muted-foreground);
+}
+.stat-secondary dd {
+  margin: 0;
+  font-weight: 600;
+}
 .hero-stat-panel {
   --pad: 20px;
   --r-inner: 24px;
@@ -905,6 +929,13 @@ pre {
   }
   .stats-compact .stat-value {
     font-size: 28px;
+  }
+  /* Three cards share a phone's width: stack each label over its value. */
+  .stat-secondary > div {
+    flex-direction: column;
+  }
+  .stat-secondary dd {
+    font-size: 14px;
   }
   .hero-stat-panel {
     --pad: 12px;

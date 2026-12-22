@@ -6,7 +6,7 @@ export default function ProductStage({ stats }: { stats: LevelStat[] }) {
     <div className="product-stage">
       <div className="hero-stat-panel">
         <div className="mb-6 flex flex-wrap justify-between gap-3">
-          <p className="eyebrow">FROZEN RETRIEVAL · HIT@5</p>
+          <p className="eyebrow">SEARCH ACCURACY · HIT@1</p>
           <span className="text-utility-nav">184 answerable</span>
         </div>
         <Stats2 stats={stats} compact />

@@ -3,7 +3,9 @@ import { withBase } from '@/lib/paths';
 export interface LevelStat {
   level: 'L1' | 'L2' | 'L3';
   name: string;
-  metric: number;
+  hit1: number;
+  mrr5: number;
+  recall5: number;
   description: string;
 }
 export default function Stats2({
@@ -33,21 +35,32 @@ export default function Stats2({
           </div>
           <p className="stat-value">
             <span className="sr-only">
-              {(stat.metric * 100).toFixed(1)} percent Hit at 5
+              {`${(stat.hit1 * 100).toFixed(1)} percent Hit at 1`}
             </span>
             <span
-              data-countup={stat.metric * 100}
+              data-countup={stat.hit1 * 100}
               data-countup-key={`${compact ? 'hero' : 'ladder'}-${stat.level}`}
               aria-hidden="true"
             >
-              {(stat.metric * 100).toFixed(1)}
+              {(stat.hit1 * 100).toFixed(1)}
             </span>
             <span className="stat-percent" aria-hidden="true">
               %
             </span>
           </p>
-          <p className="text-utility-nav text-muted-foreground mt-2">Hit@5</p>
-          {!compact && (
+          <p className="text-utility-nav text-muted-foreground mt-2">Hit@1</p>
+          {compact ? (
+            <dl className="stat-secondary">
+              <div>
+                <dt>MRR@5</dt>
+                <dd>{stat.mrr5.toFixed(2)}</dd>
+              </div>
+              <div>
+                <dt>Recall@5</dt>
+                <dd>{(stat.recall5 * 100).toFixed(1)}%</dd>
+              </div>
+            </dl>
+          ) : (
             <>
               <p className="mt-6 mb-8 text-body text-muted-foreground">
                 {stat.description}

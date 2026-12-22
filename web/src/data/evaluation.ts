@@ -2,25 +2,32 @@
 import { results } from './results';
 import type { LevelStat } from '@/components/ui/stats-2';
 
+const scores = (level: LevelStat['level']) => {
+  const { metrics } = results.levels[level].overall;
+  return {
+    level,
+    hit1: metrics['hit@1'],
+    mrr5: metrics['mrr@5'],
+    recall5: metrics['recall@5'],
+  };
+};
+
 export const levelStats: LevelStat[] = [
   {
-    level: 'L1',
+    ...scores('L1'),
     name: 'Naive',
-    metric: results.levels.L1.overall.metrics['hit@5'],
     description:
       'Page text, overlapping chunks and dense retrieval. A baseline you can follow.',
   },
   {
-    level: 'L2',
+    ...scores('L2'),
     name: 'Intermediate',
-    metric: results.levels.L2.overall.metrics['hit@5'],
     description:
       'Markdown, OCR and hybrid retrieval. Conversation history is planned for the hosted demo.',
   },
   {
-    level: 'L3',
+    ...scores('L3'),
     name: 'Advanced',
-    metric: results.levels.L3.overall.metrics['hit@5'],
     description:
       'Structured parsing, dense/sparse retrieval, reranking and parent context. Run this level locally.',
   },
