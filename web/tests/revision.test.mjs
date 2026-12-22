@@ -26,7 +26,9 @@ test('error explanations never echo untrusted messages or unknown stages', () =>
   assert.match(explain({ code: 'chunk_load' }, 'page').nextStep, /Reload/);
 });
 test('selection parsing allowlists, deduplicates and orders shareable level slugs', () => {
-  assert.deepEqual(readSelection(''), []);
+  // No parameter means the default view; an empty one is a deliberate empty selection.
+  assert.deepEqual(readSelection(''), ['naive', 'intermediate', 'advanced']);
+  assert.deepEqual(readSelection('?levels='), []);
   assert.deepEqual(readSelection('?levels=advanced,naive,naive,private'), [
     'naive',
     'advanced',
@@ -40,7 +42,7 @@ test('selection parsing allowlists, deduplicates and orders shareable level slug
   );
   assert.equal(
     selectionUrl('https://example.test/results/?levels=advanced', []).search,
-    '',
+    '?levels=',
   );
 });
 test('live notices use public level names', () => {

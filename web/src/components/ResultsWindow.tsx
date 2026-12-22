@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import LevelChoices from './LevelChoices';
 import IslandBoundary from './IslandBoundary';
-import { readSelection, selectionUrl } from '@/lib/selection';
+import { levelSlugs, readSelection, selectionUrl } from '@/lib/selection';
 export interface Evidence {
   slug: string;
   name: string;
@@ -10,7 +10,7 @@ export interface Evidence {
   breakdown: { type: string; n: number; coverage: number | null }[];
 }
 function Content({ evidence }: { evidence: Evidence[] }) {
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string[]>([...levelSlugs]);
   const panels = useRef<HTMLDivElement>(null);
   const panelRefs = useRef(new Map<string, HTMLElement>());
   useEffect(() => {
@@ -56,11 +56,16 @@ function Content({ evidence }: { evidence: Evidence[] }) {
         .catch(update);
     } else update();
   }
+  const mounted = useRef(false);
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    // Server-rendered panels are already on screen; only later ones slide in.
+    const animate =
+      mounted.current && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+    mounted.current = true;
     panels.current?.querySelectorAll('[data-result-panel]').forEach((panel) => {
       if (panel.getAttribute('data-entered')) return;
       panel.setAttribute('data-entered', 'true');
+      if (!animate) return;
       panel.animate(
         [
           { opacity: 0, transform: 'translateY(24px) scale(.98)' },
@@ -106,7 +111,7 @@ function Content({ evidence }: { evidence: Evidence[] }) {
               className="panel evidence-panel"
               aria-label={`${level.name} saved evidence`}
             >
-              <h2 className="text-3xl">{level.name}</h2>
+              <h2 className="text-3xl md:max-lg:text-2xl">{level.name}</h2>
               <p className="evidence-value">
                 <span className="sr-only">
                   {(level.metric * 100).toFixed(1)} percent Hit at 5
@@ -115,6 +120,8 @@ function Content({ evidence }: { evidence: Evidence[] }) {
                   data-countup={level.metric * 100}
                   data-countup-key={`result-${level.slug}`}
                   aria-hidden="true"
+                  // The count-up may already be running when React hydrates.
+                  suppressHydrationWarning
                 >
                   {(level.metric * 100).toFixed(1)}
                 </span>

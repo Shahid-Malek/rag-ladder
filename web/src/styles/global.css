@@ -1368,8 +1368,7 @@ html[data-tab-hidden] .marquee-track,
   background: var(--color-card);
   pointer-events: none;
 }
-.pipeline-skeleton[hidden],
-[data-explorer-empty][hidden] {
+.pipeline-skeleton[hidden] {
   display: none;
 }
 .skeleton-node {

@@ -6,7 +6,6 @@ export function mountPipelineExplorer(root: HTMLElement) {
   const panels = [
     ...root.querySelectorAll<HTMLElement>('[data-explorer-panel]'),
   ];
-  const empty = root.querySelector<HTMLElement>('[data-explorer-empty]');
   const loading = root.querySelector<HTMLElement>('[data-explorer-loading]')!;
   const content = root.querySelector<HTMLElement>('.explorer-content')!;
   const media = matchMedia('(prefers-reduced-motion:no-preference)');
@@ -20,14 +19,15 @@ export function mountPipelineExplorer(root: HTMLElement) {
     loading.hidden = true;
     content.setAttribute('aria-busy', 'false');
   }
-  async function start() {
+  // The skeleton is for switching levels; on load the rendered stages stay visible.
+  async function start(switching = false) {
     stop();
     const own = version;
     const panel = panels.find(
       (panel) => panel.dataset.explorerPanel === current,
     );
     if (!panel || root.closest('[hidden],[data-view-leaving]')) return;
-    loading.hidden = !media.matches;
+    loading.hidden = !switching || !media.matches;
     content.setAttribute('aria-busy', 'true');
     try {
       const { mountPipeline } = await import('./pipeline');
@@ -59,7 +59,7 @@ export function mountPipelineExplorer(root: HTMLElement) {
     stop();
     current = panels.some((panel) => panel.dataset.explorerPanel === slug)
       ? slug
-      : '';
+      : panels[0].dataset.explorerPanel!;
     options.forEach((option) =>
       option.setAttribute(
         'aria-pressed',
@@ -67,8 +67,10 @@ export function mountPipelineExplorer(root: HTMLElement) {
       ),
     );
     panels.forEach((panel) => {
+      const shown = !panel.hidden;
       panel.hidden = panel.dataset.explorerPanel !== current;
       if (
+        !shown &&
         !panel.hidden &&
         !document.hidden &&
         !matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -81,16 +83,14 @@ export function mountPipelineExplorer(root: HTMLElement) {
           { duration: 300, easing: 'ease-out' },
         );
     });
-    if (empty) empty.hidden = !!current;
     window.dispatchEvent(new Event('rag:sections'));
     if (write) {
       const url = new URL(location.href);
-      if (current) url.searchParams.set('level', current);
-      else url.searchParams.delete('level');
+      url.searchParams.set('level', current);
       history.replaceState(history.state, '', url);
     }
     const selected = current;
-    start()
+    start(write)
       .catch(() => {
         /* The ordered stage cards remain usable if motion cannot load. */
       })

@@ -191,3 +191,30 @@ test('homepage intro is plain English and promises no live demo', () => {
   );
   assert.doesNotMatch(copy, /upload your|ask questions about/i);
 });
+
+test('Results is server-rendered with all three levels selected', () => {
+  const page = read('results/index.html');
+  assert.equal((page.match(/data-result-panel/g) || []).length, 3);
+  assert.equal((page.match(/aria-pressed="true"/g) || []).length, 3);
+  assert.doesNotMatch(page, /Choose a level to see its saved evidence/);
+});
+
+test('Pipeline is server-rendered on Naive only', () => {
+  const page = read('pipeline/index.html');
+  const pressed = [
+    ...page.matchAll(/data-level-choice="(\w+)" aria-pressed="(\w+)"/g),
+  ].map((match) => match.slice(1));
+  assert.deepEqual(pressed, [
+    ['naive', 'true'],
+    ['intermediate', 'false'],
+    ['advanced', 'false'],
+  ]);
+  const panels = [
+    ...page.matchAll(/<div data-explorer-panel="(\w+)"([^>]*)>/g),
+  ].map(([, slug, rest]) => [slug, /\shidden/.test(rest)]);
+  assert.deepEqual(panels, [
+    ['naive', false],
+    ['intermediate', true],
+    ['advanced', true],
+  ]);
+});
