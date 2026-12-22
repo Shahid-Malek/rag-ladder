@@ -91,10 +91,11 @@ async function homeHero(context, width) {
         document.querySelector(selector).getBoundingClientRect();
       const middle = ({ top, height }) => top + height / 2;
       return {
-        // All nine stacked numbers and three headings, shown or not.
+        // All nine stacked numbers and three headings with their summaries, shown or not.
         values: [
           ...document.querySelectorAll('#hero .stat-value [data-comparison]'),
           ...document.querySelectorAll('#hero h2 [data-comparison]'),
+          ...document.querySelectorAll('.hero-summary [data-comparison]'),
         ].map((value) => {
           const card = value.closest('.stat-card, .hero-stat-panel');
           const style = getComputedStyle(card);
@@ -152,7 +153,7 @@ async function homeHero(context, width) {
         printed: document.querySelectorAll('main .section-number').length,
       };
     });
-    assert.equal(layout.values.length, 12);
+    assert.equal(layout.values.length, 15);
     for (const value of layout.values)
       assert.deepEqual(value, { oneLine: true, fits: true }, `${width}px`);
     assert.ok(

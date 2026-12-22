@@ -55,7 +55,7 @@ export function mountOverview() {
       ...controls.querySelectorAll<HTMLElement>('[data-show-comparison]'),
     ],
     status = panel.querySelector<HTMLElement>('[role="status"]')!,
-    // The heading first, then the three numbers from left to right.
+    // The heading and its summary, then the numbers from left to right.
     stacks = [...panel.querySelectorAll<HTMLElement>('.comparison-stack')],
     counters = [...panel.querySelectorAll<HTMLElement>('[data-countup]')],
     numbers = [...panel.querySelectorAll<HTMLElement>('[data-number]')];
@@ -110,7 +110,7 @@ export function mountOverview() {
       items[shown].setAttribute('aria-hidden', 'true');
       items[index].removeAttribute('aria-hidden');
       if (reduced.matches) return;
-      const delay = Math.max(0, position - 1) * STAGGER;
+      const delay = Math.max(0, position - 2) * STAGGER;
       const fade = (item: HTMLElement, frames: Keyframe[], wait: number) =>
         item.animate(frames, {
           duration: FADE,

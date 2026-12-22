@@ -21,6 +21,9 @@ export default function ProductStage() {
       <h2 className="comparison-stack">
         <Stack>{(index) => heroComparisons[index].heading}</Stack>
       </h2>
+      <p className="hero-summary comparison-stack">
+        <Stack>{(index) => heroComparisons[index].summary}</Stack>
+      </p>
       <div className="stats-grid stats-compact reactive-group">
         {levelStats.map(({ level, name }, column) => (
           <a

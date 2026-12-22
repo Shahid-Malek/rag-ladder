@@ -16,6 +16,11 @@ const headings = [
   'Key terms found',
   'Ranking quality (out of 1)',
 ];
+const summaries = [
+  'Within top 5 results',
+  'Expected keywords in results',
+  'How high answers rank',
+];
 const numbers = [
   ['79.9%', '87.0%', '90.8%'],
   ['83.8%', '88.4%', '91.9%'],
@@ -114,11 +119,17 @@ const exposed = async (page, index) => {
       .count(),
     1,
   );
+  assert.deepEqual(
+    await page
+      .locator('.hero-summary [data-comparison]:not([aria-hidden])')
+      .allTextContents(),
+    [summaries[index]],
+  );
 };
 const boxes = () =>
   [
     ...document.querySelectorAll(
-      '#hero, .hero-stat-panel, #hero h2, #hero .stat-card, #hero .eyebrow, #hero .stat-value, .hero-controls, .hero-controls button',
+      '#hero, .hero-stat-panel, #hero h2, .hero-summary, #hero .stat-card, #hero .eyebrow, #hero .stat-value, .hero-controls, .hero-controls button',
     ),
   ].map((element) => {
     const { x, y, width, height } = element.getBoundingClientRect();
@@ -415,7 +426,7 @@ const noScript = async (page) => {
     await page
       .locator('#hero [data-comparison]')
       .evaluateAll((all) => all.map((item) => getComputedStyle(item).opacity)),
-    Array(4).fill(['1', '0', '0']).flat(),
+    Array(5).fill(['1', '0', '0']).flat(),
   );
 };
 

@@ -108,6 +108,17 @@ test('hero stacks three comparisons and exposes only the first', () => {
     heading.map(({ index, exposed, shown }) => [index, exposed, shown]),
     comparisons.map(([title], index) => [index, index === 0, title]),
   );
+  const summary = stacked(
+    panel.match(/<p class="hero-summary[\s\S]*?<\/p>/)?.[0] ?? '',
+  );
+  assert.deepEqual(
+    summary.map(({ index, exposed, shown }) => [index, exposed, shown]),
+    [
+      [0, true, 'Within top 5 results'],
+      [1, false, 'Expected keywords in results'],
+      [2, false, 'How high answers rank'],
+    ],
+  );
   const stats = cards(panel);
   assert.equal(stats.length, 3);
   stats.forEach((card, level) => {

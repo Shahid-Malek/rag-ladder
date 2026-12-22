@@ -824,10 +824,16 @@ pre {
   background: var(--color-panel);
 }
 .hero-stat-panel h2 {
-  margin: 8px 0 24px;
+  margin-top: 8px;
   font-size: clamp(20px, 7.4cqi, 28px);
   font-weight: 600;
   line-height: 1.13;
+}
+.hero-summary {
+  margin: 6px 0 20px;
+  font-size: 15px;
+  line-height: 1.33;
+  color: var(--color-muted-foreground);
 }
 /* Stacked comparisons share one cell; the longest sets its size. */
 .comparison-stack {

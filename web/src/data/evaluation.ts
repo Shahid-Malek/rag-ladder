@@ -51,12 +51,18 @@ const asScore = (value: number) => ({
 });
 export const heroComparisons = (
   [
-    ['Found the right page', 'location_hit@5', asPercent],
-    ['Key terms found', 'recall@5', asPercent],
-    ['Ranking quality (out of 1)', 'mrr@5', asScore],
+    [
+      'Found the right page',
+      'Within top 5 results',
+      'location_hit@5',
+      asPercent,
+    ],
+    ['Key terms found', 'Expected keywords in results', 'recall@5', asPercent],
+    ['Ranking quality (out of 1)', 'How high answers rank', 'mrr@5', asScore],
   ] as const
-).map(([heading, metric, format]) => ({
+).map(([heading, summary, metric, format]) => ({
   heading,
+  summary,
   values: levelStats.map(({ level }) =>
     format(results.levels[level].overall.metrics[metric]),
   ),
