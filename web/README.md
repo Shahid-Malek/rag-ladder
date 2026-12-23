@@ -67,10 +67,11 @@ Legacy short links (`/l1/`, `/l2/try/`, `/l3/run-locally/` and so on) redirect w
 - redirect, sitemap and header generation
 - the demo lock in both states
 - pipeline scroll planning
+- the default view of each level page, with the demo locked and in a temporary unlocked build (`tests/level-views.test.mjs`)
 - built-page copy, tech strip, author links and résumé path (`tests/p0.test.mjs`)
 - published metrics and retrieval times against `../results/final_results.json`, default selections, storage and API claims (`tests/p1.test.mjs`)
 
-`p0` and `p1` read `dist/`, so run `npm run build` first.
+`p0`, `p1` and `level-views` read `dist/`, so run `npm run build` first.
 
 The browser checks need Playwright and a running preview:
 
@@ -80,6 +81,8 @@ node tests/demo-lock.browser.mjs    # TEST_BASE_URL defaults to http://127.0.0.1
 node tests/mobile-menu.browser.mjs  # mobile menu closes after an external link
 node tests/script-error.browser.mjs # load-failure notice
 node tests/pages.browser.mjs        # every page at 375, 768 and 1280 px; default selections
+node tests/level-views.browser.mjs  # level page views, action cards, Compare link, no JavaScript
+node tests/pipeline.browser.mjs     # open, switch, close, pinning and reduced motion
 ```
 
 ## Credits
