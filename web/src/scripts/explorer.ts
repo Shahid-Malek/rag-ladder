@@ -1,6 +1,21 @@
 const OPEN_MS = 520,
   CLOSE_MS = 400,
-  FADE_MS = 200;
+  FADE_MS = 200,
+  // Past this, the plain stage list is shown without the pinned scroll.
+  LOAD_LIMIT_MS = 1500;
+
+const motionReady = () =>
+  Promise.race([
+    import('./pipeline').then(({ loadMotion }) =>
+      Promise.all([loadMotion(), document.fonts.ready]),
+    ),
+    new Promise((_, reject) => setTimeout(reject, LOAD_LIMIT_MS)),
+  ]).then(
+    () => true,
+    () => false,
+  );
+// A smooth scroll still under way would carry on past the new layout.
+const stopScrolling = () => scrollTo({ top: scrollY, behavior: 'instant' });
 
 export function mountPipelineExplorer(root: HTMLElement) {
   const fixed = root.dataset.fixedLevel;
@@ -146,8 +161,12 @@ export function mountPipelineExplorer(root: HTMLElement) {
     }
   }
   // Mounts behind hidden stages, then fades them in where they will stay.
-  async function mountAndReveal(own: number, panel: HTMLElement) {
-    await mount(own);
+  async function mountAndReveal(
+    own: number,
+    panel: HTMLElement,
+    ready: Promise<boolean>,
+  ) {
+    if ((await ready) && own === version) await mount(own);
     if (own !== version) return;
     root.classList.remove('is-mounting');
     panel
@@ -160,10 +179,7 @@ export function mountPipelineExplorer(root: HTMLElement) {
     const panel = panelOf(slug),
       previous = current(),
       moving = animated();
-    if (moving)
-      import('./pipeline')
-        .then(({ loadMotion }) => loadMotion())
-        .catch(() => {});
+    stopScrolling();
     const boxes = cards.map((card) => {
       const content = document.createElement('div');
       const { width, height } = card.getBoundingClientRect();
@@ -180,6 +196,7 @@ export function mountPipelineExplorer(root: HTMLElement) {
       await mount(own);
       return;
     }
+    const ready = motionReady();
     root.classList.add('is-mounting');
     if (previous) {
       // The stages above the fold are gone, so stay at the top of the panel.
@@ -194,7 +211,9 @@ export function mountPipelineExplorer(root: HTMLElement) {
       cards.forEach((card) =>
         play(card, [{ opacity: 0 }, { opacity: 1 }], FADE_MS),
       );
-    } else {
+    }
+    const resting = scrollY;
+    if (!previous) {
       const moves = boxes.map(({ card, box, content }) =>
         morph(
           box,
@@ -210,8 +229,9 @@ export function mountPipelineExplorer(root: HTMLElement) {
       shells.clear();
       animations = [];
     }
-    await mountAndReveal(own, panel);
-    if (own !== version) return;
+    await mountAndReveal(own, panel, ready);
+    // Someone who has already scrolled is reading; leave them there.
+    if (own !== version || scrollY !== resting) return;
     panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
@@ -221,6 +241,7 @@ export function mountPipelineExplorer(root: HTMLElement) {
       moving = animated();
     const from = snapshot(panelOf(slug));
     const own = begin();
+    stopScrolling();
     show('');
     write('');
     // The page just became much shorter: land on the cards in the same step.

@@ -335,6 +335,45 @@ const cases = {
         assert.equal(await page.locator('.is-mounting').count(), 0);
       }
     }),
+  'closing during the opening scroll still lands on the card': () =>
+    visit({}, 'pipeline/', async (page) => {
+      await card(page, 'naive').click();
+      await page.evaluate(async () => {
+        while (scrollY < 20) await new Promise(requestAnimationFrame);
+        document.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        );
+      });
+      await still(page);
+      await closes(page, 'naive');
+      assert.ok(
+        (await page.evaluate(() => scrollY)) < 200,
+        'the old scroll carried on',
+      );
+    }),
+  'a reader who scrolls while it opens is left alone': () =>
+    visit({}, 'pipeline/', async (page) => {
+      await page.evaluate(async () => {
+        document.querySelector('[data-level-open="naive"]').click();
+        await new Promise((done) => setTimeout(done, 200));
+        scrollTo({ top: 90, behavior: 'instant' });
+      });
+      await settled(page, 'naive');
+      assert.equal(await page.evaluate(() => scrollY), 90);
+    }),
+  'stages show as a plain list when motion is slow to load': () =>
+    visit({}, 'pipeline/', async (page) => {
+      // Never answered, like a stalled connection.
+      await page.route(/ScrollTrigger/, () => {});
+      await card(page, 'naive').click();
+      await page.waitForTimeout(2600);
+      const opacity = await page
+        .locator('#naive-panel [data-pipeline]')
+        .evaluate((element) => getComputedStyle(element).opacity);
+      assert.equal(opacity, '1');
+      assert.equal(await page.locator('.is-mounting').count(), 0);
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+    }),
   'reduced motion opens, switches and closes at once': () =>
     visit({ reducedMotion: 'reduce' }, 'pipeline/', async (page) => {
       const now = (selector) =>
