@@ -84,7 +84,7 @@ const resultPanels = (page) =>
     return panels.map((panel) => panel.querySelector('h2').textContent);
   });
 const pipelinePanels = (page) =>
-  page.$$eval('[data-explorer-panel]:not([hidden])', (panels) =>
+  page.$$eval('.pipeline-panel:not([hidden])', (panels) =>
     panels.map((panel) => panel.dataset.explorerPanel),
   );
 const islandReady = (page) =>
@@ -204,14 +204,13 @@ async function selections(context) {
     assert.deepEqual(await pressed(page), ['naive', 'advanced']);
     assert.deepEqual(await resultPanels(page), ['Naive', 'Advanced']);
   });
-  for (const [route, slug] of [
-    ['pipeline/', 'naive'],
-    ['pipeline/?level=advanced', 'advanced'],
-    ['pipeline/?level=unknown', 'naive'],
+  for (const [route, open] of [
+    ['pipeline/', []],
+    ['pipeline/?level=advanced', ['advanced']],
+    ['pipeline/?level=unknown', []],
   ])
     await visit(context, route, async (page) => {
-      assert.deepEqual(await pressed(page), [slug], route);
-      assert.deepEqual(await pipelinePanels(page), [slug], route);
+      assert.deepEqual(await pipelinePanels(page), open, route);
       assert.equal(await page.evaluate(() => scrollY), 0, `${route} scrolled`);
     });
 }

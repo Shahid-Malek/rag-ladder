@@ -1,0 +1,20 @@
+---
+import type { LevelInfo } from '@/data/levels';
+import Section from './Section.astro';
+const { info, ...attributes } = Astro.props as { info: LevelInfo };
+---
+
+<Section {...attributes}>
+  <div class="panel">
+    <h2 class="text-3xl">Known limits</h2>
+    <ul class="mt-6 list-disc space-y-4 pl-5">
+      {info.limits.map((limit) => (
+        <li>{limit}</li>
+      ))}
+    </ul>
+    <p class="mt-6">
+      The published scores measure search only. Query rewriting, retries and
+      answer writing were turned off.
+    </p>
+  </div>
+</Section>

@@ -1,6 +1,13 @@
 import { observeVisibility } from '@/lib/visibility';
 import { pipelineScrollPlan } from '@/lib/pipeline';
 
+export const loadMotion = () =>
+  Promise.all([
+    import('gsap'),
+    import('gsap/ScrollTrigger'),
+    import('gsap/ScrollToPlugin'),
+  ]);
+
 export async function mountPipeline(root: HTMLElement) {
   if (!root.isConnected || root.closest('[hidden]')) return () => {};
 
@@ -112,11 +119,7 @@ export async function mountPipeline(root: HTMLElement) {
     return nativeCleanup;
   let modules;
   try {
-    modules = await Promise.all([
-      import('gsap'),
-      import('gsap/ScrollTrigger'),
-      import('gsap/ScrollToPlugin'),
-    ]);
+    modules = await loadMotion();
   } catch (error) {
     nativeCleanup();
     throw error;
@@ -132,7 +135,10 @@ export async function mountPipeline(root: HTMLElement) {
   media.add('(prefers-reduced-motion: no-preference)', () => {
     const stack = root.querySelector<HTMLElement>('.pipeline-stages')!;
     const flow = root.querySelector<HTMLElement>('.flow-column')!;
-    const top = 110;
+    // CSS sets where the stages stop, below the site header and any panel header.
+    const top = parseFloat(
+      getComputedStyle(root).getPropertyValue('--stage-top'),
+    );
     const heights = cards.map((card) => card.getBoundingClientRect().height);
     const { height, reading, hold, travel, stops, snapPoints, duration } =
       pipelineScrollPlan(heights, innerHeight - top - 24);

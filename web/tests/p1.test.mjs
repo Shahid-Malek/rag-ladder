@@ -345,24 +345,36 @@ test('Results is server-rendered with all three levels selected', () => {
   assert.doesNotMatch(page, /Choose a level to see its saved evidence/);
 });
 
-test('Pipeline is server-rendered on Naive only', () => {
+test('Pipeline is server-rendered with nothing open by default', () => {
   const page = read('pipeline/index.html');
-  const pressed = [
-    ...page.matchAll(/data-level-choice="(\w+)" aria-pressed="(\w+)"/g),
-  ].map((match) => match.slice(1));
-  assert.deepEqual(pressed, [
-    ['naive', 'true'],
-    ['intermediate', 'false'],
-    ['advanced', 'false'],
-  ]);
+  const cards = [
+    ...page.matchAll(
+      /<button[^>]*data-level-open="(\w+)"[^>]*>[\s\S]*?<\/button>/g,
+    ),
+  ];
+  assert.deepEqual(
+    cards.map(([, slug]) => slug),
+    ['naive', 'intermediate', 'advanced'],
+  );
+  for (const [html, slug] of cards) {
+    assert.match(html, /aria-expanded="false"/, slug);
+    assert.ok(html.includes(`aria-controls="${slug}-panel"`), slug);
+    assert.ok(page.includes(`id="${slug}-panel"`), slug);
+    assert.doesNotMatch(html, /aria-pressed|selection-check/, slug);
+    const stages = page.match(new RegExp(`id="${slug}-stage-`, 'g')).length;
+    assert.ok(visible(html).includes(`${stages} stages`), slug);
+    assert.match(visible(html), /Open pipeline/, slug);
+  }
+  assert.match(visible(cards[2][0]), /Local only/);
   const panels = [
-    ...page.matchAll(/<div data-explorer-panel="(\w+)"([^>]*)>/g),
-  ].map(([, slug, rest]) => [slug, /\shidden/.test(rest)]);
-  assert.deepEqual(panels, [
-    ['naive', false],
-    ['intermediate', true],
-    ['advanced', true],
-  ]);
+    ...page.matchAll(/<\w+[^>]*data-explorer-panel="\w+"[^>]*>/g),
+  ].map(([tag]) => /\shidden/.test(tag));
+  assert.ok(panels.length >= 3);
+  assert.ok(panels.every(Boolean), 'a pipeline is open by default');
+  // Without JavaScript the page still leads to every walkthrough.
+  const notice = page.match(/<noscript>[\s\S]*?<\/noscript>/g).join('');
+  for (const slug of ['naive', 'intermediate', 'advanced'])
+    assert.ok(notice.includes(`/rag-ladder/${slug}/?view=how-it-works`), slug);
 });
 
 test('nothing shipped talks to the GitHub API or counts stars', () => {

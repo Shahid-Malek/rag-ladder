@@ -611,6 +611,207 @@ pre {
 [data-view-panel][hidden] {
   display: none;
 }
+/* Pipeline page: three cards, one of which opens into a full-width panel. */
+.pipeline-explorer {
+  position: relative;
+}
+.level-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.level-card {
+  --pad: 24px;
+  --r-inner: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 240px;
+  padding: var(--pad);
+  border: 1px solid var(--color-input);
+  border-radius: calc(var(--r-inner) + var(--pad));
+  background: var(--color-card);
+  color: var(--color-foreground);
+  text-align: left;
+  transition:
+    transform var(--motion-press) var(--ease-smooth),
+    background-color 250ms var(--ease-smooth),
+    border-color 250ms var(--ease-smooth);
+}
+.level-card:is(:hover, :focus-visible) {
+  border-color: var(--color-primary);
+  background: var(--color-accent);
+  transform: translateY(-2px);
+}
+.level-card-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.level-card-summary {
+  color: var(--color-muted-foreground);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.level-card-bottom,
+.level-card-cue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.level-card-bottom {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  white-space: nowrap;
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: 15px;
+}
+.level-card-cue {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+/* While one is open, the others become a slim row for switching. */
+[data-open] .level-cards {
+  display: flex;
+  gap: 12px;
+  /* Tucks fully under the site header once the panel has scrolled into place. */
+  margin-bottom: 36px;
+}
+[data-open] .level-card {
+  --pad: 12px;
+  --r-inner: 10px;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding-inline: 20px;
+}
+[data-open] .level-card[aria-expanded='true'],
+[data-open] :is(.level-card-summary, .level-card-count, .level-card-cue-text) {
+  display: none;
+}
+[data-open] .level-card-name {
+  font-size: 16px;
+}
+[data-open] .level-card-bottom {
+  padding: 0;
+  margin: 0;
+}
+.pipeline-panel {
+  --pad: 24px;
+  --r-inner: 20px;
+  min-width: 0;
+  padding: 0 var(--pad) var(--pad);
+  border: 1px solid var(--color-input);
+  border-radius: calc(var(--r-inner) + var(--pad));
+  background: var(--color-background);
+  scroll-margin-top: 0;
+}
+/* Sticks below the site header, so Close stays in reach while stages are pinned. */
+.pipeline-panel-head {
+  position: sticky;
+  top: 100px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 12px;
+  border-radius: calc(var(--r-inner) + var(--pad));
+  background: var(--color-background);
+}
+.pipeline-panel-head h2 {
+  padding-left: 4px;
+  font-size: 30px;
+  line-height: 1.2;
+}
+.pipeline-panel-head h2:focus {
+  outline: none;
+}
+.pipeline-panel-notice {
+  margin-bottom: 20px;
+}
+.pipeline-panel .pipeline-card {
+  border-radius: var(--r-inner);
+}
+.pipeline-panel .flow-column {
+  top: 172px;
+}
+.pipeline-panel .pipeline-close-end {
+  display: none;
+}
+@media (max-width: 900px) {
+  .pipeline-panel .stage-tech-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.is-mounting .pipeline-panel > :not(.pipeline-panel-head) {
+  opacity: 0;
+}
+/* The empty box that grows or shrinks between a card and its panel. */
+.expand-shell {
+  position: absolute;
+  z-index: 6;
+  overflow: hidden;
+  border: 1px solid var(--color-input);
+  pointer-events: none;
+}
+.expand-shell > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+/* Where pinned stages stop. src/scripts/pipeline.ts reads this. */
+[data-pipeline] {
+  --stage-top: 110px;
+}
+.pipeline-panel [data-pipeline] {
+  --stage-top: 172px;
+}
+@media (max-width: 767px) {
+  .level-cards {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .level-card {
+    --pad: 20px;
+    min-height: 0;
+  }
+  [data-open] .level-card {
+    flex: 1 1 0;
+    justify-content: space-between;
+    padding-inline: 16px;
+  }
+  [data-open] .level-card .local-tag {
+    display: none;
+  }
+  /* Only the cards are pinned on a phone, so Close sits at both ends instead. */
+  .pipeline-panel {
+    --pad: 12px;
+    --r-inner: 24px;
+  }
+  .pipeline-panel-head {
+    position: static;
+  }
+  .pipeline-panel [data-pipeline] {
+    --stage-top: 110px;
+  }
+  .pipeline-panel .pipeline-close-end {
+    display: flex;
+    width: 100%;
+    margin-top: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .level-card:is(:hover, :focus-visible) {
+    transform: none;
+  }
+}
 .pipeline-layout {
   display: grid;
   grid-template-columns: minmax(250px, 0.7fr) minmax(0, 1.3fr);
@@ -1383,30 +1584,6 @@ html[data-tab-hidden] .marquee-track,
     padding-inline: 24px;
   }
 }
-.explorer-content {
-  position: relative;
-  min-width: 0;
-}
-.explorer-content:has([data-explorer-panel]:not([hidden])) {
-  min-height: 600px;
-}
-.pipeline-skeleton {
-  position: absolute;
-  inset: 40px 0 auto;
-  z-index: 5;
-  min-height: 480px;
-  background: var(--color-card);
-  pointer-events: none;
-}
-.pipeline-skeleton[hidden] {
-  display: none;
-}
-.skeleton-node {
-  height: 52px;
-  width: min(480px, 100%);
-  border-radius: 14px;
-  background: var(--color-skeleton);
-}
 @media (min-width: 1280px) and (max-width: 1399px) {
   .main-nav {
     gap: 8px;
@@ -1605,9 +1782,6 @@ html[data-tab-hidden] .marquee-track,
 }
 .pipeline-enhanced .flow-column {
   position: static;
-}
-.pipeline-section > .section-content > .pipeline-layout {
-  min-width: 0;
 }
 @media (max-width: 767px) {
   .stage-tech-grid {
