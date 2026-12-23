@@ -8,7 +8,10 @@ test('legacy HTML redirects target the /rag-ladder base; Cloudflare redirects st
     '/rag-ladder/naive/?view=how-it-works',
   );
   assert.equal(config.redirects['/l1/try/'], '/rag-ladder/naive/?view=try');
-  assert.equal(config.redirects['/l3/run-locally/'], '/rag-ladder/advanced/');
+  assert.equal(
+    config.redirects['/l3/run-locally/'],
+    '/rag-ladder/advanced/?view=try',
+  );
   // The Worker strips /rag-ladder before Pages, so rule sources must not carry it.
   const redirects = await readFile(
     new URL('../public/_redirects', import.meta.url),

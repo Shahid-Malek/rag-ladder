@@ -26,7 +26,11 @@ const { info } = Astro.props;
             <span>
               <strong>Local only.</strong> Advanced runs locally on your
               machine.{' '}
-              <a class="underline" href={withBase('/advanced/')}>
+              <a
+                class="underline"
+                data-view-link="try"
+                href={withBase('/advanced/?view=try')}
+              >
                 Run Advanced locally
               </a>
             </span>
@@ -80,7 +84,7 @@ const { info } = Astro.props;
                 <span>
                   <strong>Local only.</strong> Advanced runs locally on your
                   machine.{' '}
-                  <a class="underline" href={withBase('/advanced/')}>
+                  <a class="underline" href={withBase('/advanced/?view=try')}>
                     Run Advanced locally
                   </a>
                 </span>

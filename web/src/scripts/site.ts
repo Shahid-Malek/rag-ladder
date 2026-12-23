@@ -28,8 +28,16 @@ function mountLevelPage() {
     panels = [...root.querySelectorAll<HTMLElement>('[data-view-panel]')];
   let version = 0,
     initialized = false;
+  const asking = () => new URL(location.href).searchParams.get('view');
+  // Nothing is highlighted until the reader, or a link, picks a view.
+  const mark = () =>
+    links.forEach((link) => {
+      if (link.dataset.viewLink === asking())
+        link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
   const show = () => {
-    const asked = new URL(location.href).searchParams.get('view'),
+    const asked = asking(),
       view = panels.some((panel) => panel.dataset.viewPanel === asked)
         ? asked!
         : root.dataset.defaultView!,
@@ -37,11 +45,7 @@ function mountLevelPage() {
       offset = links[0].dataset.viewLink === view ? -18 : 18;
     root.dataset.levelView = view;
     const pending = ++version;
-    links.forEach((link) => {
-      if (link.dataset.viewLink === view)
-        link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
-    });
+    mark();
     const holder = root.querySelector<HTMLElement>('.level-panels')!,
       before = holder.getBoundingClientRect().height;
     holder.style.minHeight = `${Math.min(before, innerHeight)}px`;
@@ -99,6 +103,30 @@ function mountLevelPage() {
     document.title = `${root.dataset.levelName} · ${view === 'how-it-works' ? 'How it works' : root.dataset.levelName === 'Advanced' ? 'Run locally' : 'Try it'} · RAG-Ladder`;
     window.dispatchEvent(new Event('rag:level-view'));
   };
+  // Brings a view's content up to just below the site header.
+  const seek = (view: string) => {
+    const panel = panels.find((panel) => panel.dataset.viewPanel === view)!,
+      smooth = matchMedia('(prefers-reduced-motion:no-preference)').matches,
+      own = version,
+      resting = scrollY,
+      asked = performance.now();
+    const start = () => {
+      // Someone who has already scrolled is reading; leave them there.
+      if (own !== version || scrollY !== resting) return;
+      // Pinning the stages would cut a smooth scroll short, so let it finish first.
+      if (
+        smooth &&
+        panel.querySelector('[data-pipeline]:not(.pipeline-enhanced)') &&
+        performance.now() - asked < 500
+      )
+        requestAnimationFrame(start);
+      else
+        panel
+          .querySelector('.section-content')!
+          .scrollIntoView({ behavior: smooth ? 'smooth' : 'instant' });
+    };
+    start();
+  };
   const handlers = links.map((link) => {
     const handler = (event: MouseEvent) => {
       if (
@@ -110,8 +138,16 @@ function mountLevelPage() {
       )
         return;
       event.preventDefault();
+      const changed = root.dataset.levelView !== link.dataset.viewLink;
       history.replaceState(history.state, '', link.href);
-      show();
+      if (changed) show();
+      else mark();
+      // A link inside the view it replaces is hidden now, so its card takes the focus.
+      if (link.closest('[data-view-panel]'))
+        links
+          .find((card) => card.dataset.viewLink === link.dataset.viewLink)!
+          .focus({ preventScroll: true });
+      seek(link.dataset.viewLink!);
     };
     link.addEventListener('click', handler);
     return () => link.removeEventListener('click', handler);

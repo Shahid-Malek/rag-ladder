@@ -12,8 +12,8 @@
 /l2/how-it-works/ /intermediate/?view=how-it-works 301
 /l3 /advanced/ 301
 /l3/ /advanced/ 301
-/l3/run-locally /advanced/ 301
-/l3/run-locally/ /advanced/ 301
+/l3/run-locally /advanced/?view=try 301
+/l3/run-locally/ /advanced/?view=try 301
 /l3/how-it-works /advanced/?view=how-it-works 301
 /l3/how-it-works/ /advanced/?view=how-it-works 301
 /pipeline /pipeline/ 301

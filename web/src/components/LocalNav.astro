@@ -40,7 +40,6 @@ const actions = defaultView === 'try' ? [demo, how] : [how, demo];
       class="level-action"
       data-view-link={view}
       href={withBase(`/${slug}/?view=${view}`)}
-      aria-current={view === defaultView ? 'page' : undefined}
     >
       <Icon size={28} aria-hidden="true" />
       <span class="level-action-title">

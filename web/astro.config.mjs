@@ -20,7 +20,7 @@ export default defineConfig({
         [`/${id}/`, `${base}/${slug}/`],
         [`/${id}/how-it-works/`, `${base}/${slug}/?view=how-it-works`],
         i === 2
-          ? [`/${id}/run-locally/`, `${base}/${slug}/`]
+          ? [`/${id}/run-locally/`, `${base}/${slug}/?view=try`]
           : [`/${id}/try/`, `${base}/${slug}/?view=try`],
       ];
     }),

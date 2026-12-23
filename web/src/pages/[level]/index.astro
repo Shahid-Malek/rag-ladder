@@ -17,7 +17,7 @@ const { info } = Astro.props as { info: LevelInfo };
 const local = info.id === 'l3';
 const tryTitle = local ? 'Run locally' : 'Try it';
 // The only place that decides which view opens first; the scripts read it from the page.
-const defaultView = DEMO_LOCKED && !local ? 'how-it-works' : 'try';
+const defaultView = DEMO_LOCKED ? 'how-it-works' : 'try';
 // Mirrors the README "Run it locally" section.
 const runSteps = [
   {
@@ -140,13 +140,13 @@ const runSteps = [
       {
         const root = document.currentScript.parentElement;
         const view = root.dataset.levelView;
+        const asked = new URLSearchParams(location.search).get('view');
         root.querySelectorAll('[data-view-panel]').forEach((panel) => {
           panel.hidden = panel.dataset.viewPanel !== view;
         });
         root.querySelectorAll('[data-view-link]').forEach((link) => {
-          if (link.dataset.viewLink === view)
+          if (link.dataset.viewLink === asked)
             link.setAttribute('aria-current', 'page');
-          else link.removeAttribute('aria-current');
         });
       }
     </script>

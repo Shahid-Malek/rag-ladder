@@ -40,43 +40,37 @@ function levelPage(dist, slug) {
       .map((match) => match[2]),
   };
 }
-const card = (slug, view, content, current) => ({
+// No card is chosen for the reader, whichever view is showing.
+const card = (slug, view, content) => ({
   href: `/rag-ladder/${slug}/?view=${view}`,
-  current,
+  current: false,
   text: content,
 });
 const how = 'How it works See each stage of the pipeline';
 
-function checkAdvanced(dist) {
-  const page = levelPage(dist, 'advanced');
-  assert.equal(page.title, 'Advanced · Run locally · RAG-Ladder');
-  assert.deepEqual(page.shown, ['try']);
-  assert.deepEqual(page.cards, [
-    card('advanced', 'try', 'Run locally Set it up on your own machine', true),
-    card('advanced', 'how-it-works', how, false),
-  ]);
-}
+const run = 'Run locally Set it up on your own machine';
 
 test('level pages open on How it works while the demo is locked', () => {
   const dist = join(root, 'dist');
   for (const [slug, name] of [
     ['naive', 'Naive'],
     ['intermediate', 'Intermediate'],
+    ['advanced', 'Advanced'],
   ]) {
     const page = levelPage(dist, slug);
     assert.equal(page.title, `${name} · How it works · RAG-Ladder`);
     assert.deepEqual(page.shown, ['how-it-works']);
     assert.deepEqual(page.cards, [
-      card(slug, 'how-it-works', how, true),
+      card(slug, 'how-it-works', how),
       card(
         slug,
         'try',
-        'Try it Coming soon Ask questions on your own PDF',
-        false,
+        slug === 'advanced'
+          ? run
+          : 'Try it Coming soon Ask questions on your own PDF',
       ),
     ]);
   }
-  checkAdvanced(dist);
 });
 
 test('every level page links to Compare and renders its pipeline once', () => {
@@ -122,19 +116,23 @@ test('unlocking the demo alone restores Try it as the first, default view', asyn
         ],
       },
     });
-    for (const [slug, name] of [
-      ['naive', 'Naive'],
-      ['intermediate', 'Intermediate'],
+    for (const [slug, name, view] of [
+      ['naive', 'Naive', 'Try it'],
+      ['intermediate', 'Intermediate', 'Try it'],
+      ['advanced', 'Advanced', 'Run locally'],
     ]) {
       const page = levelPage(outDir, slug);
-      assert.equal(page.title, `${name} · Try it · RAG-Ladder`);
+      assert.equal(page.title, `${name} · ${view} · RAG-Ladder`);
       assert.deepEqual(page.shown, ['try']);
       assert.deepEqual(page.cards, [
-        card(slug, 'try', 'Try it Ask questions on your own PDF', true),
-        card(slug, 'how-it-works', how, false),
+        card(
+          slug,
+          'try',
+          slug === 'advanced' ? run : 'Try it Ask questions on your own PDF',
+        ),
+        card(slug, 'how-it-works', how),
       ]);
     }
-    checkAdvanced(outDir);
   } finally {
     rmSync(outDir, { recursive: true, force: true });
   }
