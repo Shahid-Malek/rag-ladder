@@ -144,8 +144,9 @@ export async function mountPipeline(root: HTMLElement) {
     const pin =
       innerWidth >= 768 && flow.offsetHeight <= available ? root : stack;
     root.classList.toggle('pipeline-cards-only', pin === stack);
-    gsap.set(cards, { opacity: 0, xPercent: 105, pointerEvents: 'none' });
-    gsap.set(cards[0], { opacity: 1, xPercent: 0, pointerEvents: 'auto' });
+    // Waiting cards stay opaque, so each covers the one it slides over.
+    gsap.set(cards, { xPercent: 105, pointerEvents: 'none' });
+    gsap.set(cards[0], { xPercent: 0, pointerEvents: 'auto' });
     const timeline = gsap.timeline({
       scrollTrigger: {
         trigger: pin,
@@ -199,7 +200,6 @@ export async function mountPipeline(root: HTMLElement) {
           cards[index + 1],
           {
             xPercent: 0,
-            opacity: 1,
             duration: travel,
             ease: 'none',
           },
