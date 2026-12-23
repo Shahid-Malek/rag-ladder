@@ -1238,8 +1238,6 @@ pre {
 }
 .parts-description {
   font-size: 24px;
-  min-height: 150px;
-  animation: text-in 300ms ease-out;
 }
 .marquee {
   overflow: hidden;
@@ -1636,13 +1634,19 @@ pre {
 .marquee-track {
   will-change: transform;
 }
+/* Room for the longest level, so the page stays still as the levels rotate. */
 .parts-swap {
   min-height: 230px;
-  animation: text-in 300ms ease-out;
 }
-.parts-description {
-  min-height: 120px;
-  animation: none;
+@media (min-width: 768px) {
+  .parts-swap {
+    min-height: 262px;
+  }
+}
+@media (min-width: 1280px) {
+  .parts-swap {
+    min-height: 140px;
+  }
 }
 .level-stage-chips {
   display: flex;
