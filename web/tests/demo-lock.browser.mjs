@@ -51,7 +51,7 @@ try {
         if (['fetch', 'xhr'].includes(request.resourceType()))
           requests.push(request.url());
       });
-      await page.goto(`${base}/${level}/`);
+      await page.goto(`${base}/${level}/?view=try`);
       const fields = page.locator('.demo-locked-field');
       await fields.first().scrollIntoViewIfNeeded();
       await page.waitForSelector('astro-island:not([ssr]) [data-demo-locked]');

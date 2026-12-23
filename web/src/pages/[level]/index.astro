@@ -4,7 +4,7 @@ import Layout from '@/layouts/Layout.astro';
 import PageHeader from '@/components/PageHeader.astro';
 import LocalNav from '@/components/LocalNav.astro';
 import PipelineExplorer from '@/components/PipelineExplorer.astro';
-import SafeTryDemo from '@/components/SafeTryDemo';
+import SafeTryDemo, { DEMO_LOCKED } from '@/components/SafeTryDemo';
 import { levels, type LevelInfo } from '@/data/levels';
 import { site } from '@/data/site';
 export function getStaticPaths() {
@@ -14,6 +14,10 @@ export function getStaticPaths() {
   }));
 }
 const { info } = Astro.props as { info: LevelInfo };
+const local = info.id === 'l3';
+const tryTitle = local ? 'Run locally' : 'Try it';
+// The only place that decides which view opens first; the scripts read it from the page.
+const defaultView = DEMO_LOCKED && !local ? 'how-it-works' : 'try';
 // Mirrors the README "Run it locally" section.
 const runSteps = [
   {
@@ -49,29 +53,42 @@ const runSteps = [
 ---
 
 <Layout
-  title={`${info.name} · ${info.id === 'l3' ? 'Run locally' : 'Try it'}`}
+  title={`${info.name} · ${defaultView === 'try' ? tryTitle : 'How it works'}`}
   description={info.summary}
 >
   <PageHeader
     title={`${info.name}, with your notes.`}
     description={info.summary}
   />
-  <div data-level-page data-level-name={info.name}>
+  <div
+    data-level-page
+    data-level-name={info.name}
+    data-default-view={defaultView}
+  >
     <script is:inline data-astro-rerun>
-      document.currentScript.parentElement.dataset.levelView =
-        new URLSearchParams(location.search).get('view') === 'how-it-works'
-          ? 'how-it-works'
-          : 'try';
+      {
+        const { dataset } = document.currentScript.parentElement;
+        const view = new URLSearchParams(location.search).get('view');
+        dataset.levelView = ['try', 'how-it-works'].includes(view)
+          ? view
+          : dataset.defaultView;
+      }
     </script>
     <div class="container">
-      <LocalNav name={info.name} slug={info.slug} local={info.id === 'l3'} />
+      <LocalNav
+        name={info.name}
+        slug={info.slug}
+        local={local}
+        defaultView={defaultView}
+      />
     </div>
     <div class="level-panels mt-8">
       <Section
         data-view-panel="try"
-        aria-label={info.id === 'l3' ? 'Run locally' : 'Try it'}
+        aria-label={tryTitle}
+        hidden={defaultView !== 'try'}
       >
-        {info.id !== 'l3' ? (
+        {!local ? (
           <SafeTryDemo level={info.id === 'l1' ? 1 : 2} client:visible />
         ) : (
           <div class="panel prose pb-12">
@@ -111,7 +128,11 @@ const runSteps = [
           </div>
         )}
       </Section>
-      <div data-view-panel="how-it-works" aria-label="How it works" hidden>
+      <div
+        data-view-panel="how-it-works"
+        aria-label="How it works"
+        hidden={defaultView !== 'how-it-works'}
+      >
         <PipelineExplorer info={info} />
       </div>
     </div>
@@ -131,11 +152,17 @@ const runSteps = [
     </script>
   </div>
   <noscript>
-    <div class="container page-section">
-      <h2 class="text-3xl">{info.name} · How it works</h2>
-      <PipelineExplorer info={info} />
-      <p>The interactive demo needs JavaScript.</p>
-    </div>
+    <style is:inline>
+      /* An earlier layer is needed to beat Tailwind's important [hidden] rule. */
+      @layer theme {
+        [data-view-panel='how-it-works'] {
+          display: block !important;
+        }
+      }
+    </style>
+    {!local && (
+      <p class="container pb-12">The interactive demo needs JavaScript.</p>
+    )}
   </noscript>
 </Layout>
 <style>

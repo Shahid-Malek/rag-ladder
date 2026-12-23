@@ -1,13 +1,13 @@
 /l1 /naive/ 301
 /l1/ /naive/ 301
-/l1/try /naive/ 301
-/l1/try/ /naive/ 301
+/l1/try /naive/?view=try 301
+/l1/try/ /naive/?view=try 301
 /l1/how-it-works /naive/?view=how-it-works 301
 /l1/how-it-works/ /naive/?view=how-it-works 301
 /l2 /intermediate/ 301
 /l2/ /intermediate/ 301
-/l2/try /intermediate/ 301
-/l2/try/ /intermediate/ 301
+/l2/try /intermediate/?view=try 301
+/l2/try/ /intermediate/?view=try 301
 /l2/how-it-works /intermediate/?view=how-it-works 301
 /l2/how-it-works/ /intermediate/?view=how-it-works 301
 /l3 /advanced/ 301

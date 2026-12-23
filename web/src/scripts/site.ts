@@ -5,8 +5,6 @@ import { COUNT_MS, countAt, finishCountUp, isCounted } from '@/lib/countup';
 import { mountPipelineExplorer } from './explorer';
 import { mountSlidingToggle } from '@/lib/controls';
 let cleanup: (() => void)[] = [];
-let previousPageUrl = document.referrer;
-let currentPageUrl = location.href;
 function init() {
   cleanup.splice(0).forEach((fn) => fn());
   [...document.querySelectorAll<HTMLElement>('[data-sliding-toggle]')]
@@ -18,11 +16,7 @@ function init() {
 }
 document.addEventListener('astro:page-load', init);
 document.addEventListener('astro:before-swap', () => {
-  previousPageUrl = currentPageUrl;
   cleanup.splice(0).forEach((fn) => fn());
-});
-document.addEventListener('astro:page-load', () => {
-  currentPageUrl = location.href;
 });
 
 function mountLevelPage() {
@@ -35,9 +29,12 @@ function mountLevelPage() {
   let version = 0,
     initialized = false;
   const show = () => {
-    const how =
-        new URL(location.href).searchParams.get('view') === 'how-it-works',
-      view = how ? 'how-it-works' : 'try';
+    const asked = new URL(location.href).searchParams.get('view'),
+      view = panels.some((panel) => panel.dataset.viewPanel === asked)
+        ? asked!
+        : root.dataset.defaultView!,
+      // The incoming view slides from the side its card is on.
+      offset = links[0].dataset.viewLink === view ? -18 : 18;
     root.dataset.levelView = view;
     const pending = ++version;
     links.forEach((link) => {
@@ -67,7 +64,7 @@ function mountLevelPage() {
       if (!panel.hidden && !reduced)
         panel.animate(
           [
-            { opacity: 0, transform: `translateX(${how ? 18 : -18}px)` },
+            { opacity: 0, transform: `translateX(${offset}px)` },
             { opacity: 1, transform: 'translateX(0)' },
           ],
           { duration: 300, easing: 'ease-out' },
@@ -86,7 +83,7 @@ function mountLevelPage() {
         .animate(
           [
             { opacity: 1, transform: 'translateX(0)' },
-            { opacity: 0, transform: `translateX(${how ? -18 : 18}px)` },
+            { opacity: 0, transform: `translateX(${-offset}px)` },
           ],
           { duration: 300, easing: 'ease-out' },
         )
@@ -99,7 +96,7 @@ function mountLevelPage() {
         })
         .catch(() => {});
     }
-    document.title = `${root.dataset.levelName} · ${how ? 'How it works' : root.dataset.levelName === 'Advanced' ? 'Run locally' : 'Try it'} · RAG-Ladder`;
+    document.title = `${root.dataset.levelName} · ${view === 'how-it-works' ? 'How it works' : root.dataset.levelName === 'Advanced' ? 'Run locally' : 'Try it'} · RAG-Ladder`;
     window.dispatchEvent(new Event('rag:level-view'));
   };
   const handlers = links.map((link) => {
@@ -119,31 +116,11 @@ function mountLevelPage() {
     link.addEventListener('click', handler);
     return () => link.removeEventListener('click', handler);
   });
-  const back = root.querySelector<HTMLAnchorElement>('[data-back-compare]')!;
-  const goBack = (event: MouseEvent) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-      return;
-    const previous = previousPageUrl;
-    try {
-      if (
-        previous &&
-        new URL(previous).origin === location.origin &&
-        history.length > 1
-      ) {
-        event.preventDefault();
-        history.back();
-      }
-    } catch {
-      /* Compare is the fallback. */
-    }
-  };
-  back.addEventListener('click', goBack);
   window.addEventListener('popstate', show);
   show();
   cleanup.push(() => {
     version++;
     handlers.forEach((fn) => fn());
-    back.removeEventListener('click', goBack);
     window.removeEventListener('popstate', show);
   });
 }

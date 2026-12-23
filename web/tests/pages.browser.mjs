@@ -19,6 +19,7 @@ const routes = [
   'pipeline/?level=advanced',
   'results/',
   'naive/',
+  'naive/?view=try',
   'naive/?view=how-it-works',
   'intermediate/',
   'advanced/',

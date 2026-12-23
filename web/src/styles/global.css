@@ -293,39 +293,6 @@
   padding: clamp(20px, 3vw, 36px);
   background: var(--color-card);
 }
-.local-nav {
-  position: sticky;
-  top: 100px;
-  z-index: 20;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  width: fit-content;
-  max-width: 100%;
-  padding: 6px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-navigation);
-  background: var(--color-secondary);
-}
-.local-nav a:hover {
-  background: var(--color-accent);
-}
-.local-nav [aria-current='page']:hover {
-  background: var(--color-primary-hover);
-}
-.local-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 8px 16px;
-  border-radius: var(--radius-pill);
-  font-size: 14px;
-}
-.local-nav [aria-current='page'] {
-  background: var(--color-primary);
-  color: var(--color-primary-foreground);
-  text-decoration: none;
-}
 .prose {
   max-width: 840px;
 }
@@ -413,9 +380,6 @@ pre {
   th,
   td {
     padding: 16px;
-  }
-  .local-nav {
-    top: 88px;
   }
 }
 
@@ -515,28 +479,6 @@ pre {
   --r-inner: 8px;
   border-radius: calc(var(--r-inner) + var(--pad));
 }
-.local-nav {
-  position: static;
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  flex-wrap: wrap;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  width: auto;
-}
-.local-nav a {
-  text-decoration: none;
-  background: transparent;
-}
-.local-nav [aria-current='page'] {
-  background: transparent;
-}
-.local-nav .back-link {
-  color: var(--color-foreground);
-  padding-left: 0;
-}
 @media (max-width: 600px) {
   .sliding-toggle > [data-option] {
     padding-inline: 11px;
@@ -568,6 +510,100 @@ pre {
   border: 1px solid var(--color-border);
   border-radius: 14px;
   font-size: 12px;
+}
+/* Level pages: two large links to the views, then Compare. */
+.level-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.level-action {
+  --pad: 24px;
+  --r-inner: 14px;
+  display: grid;
+  align-content: center;
+  gap: 4px 16px;
+  min-height: 120px;
+  padding: var(--pad);
+  border: 1px solid var(--color-input);
+  border-radius: calc(var(--r-inner) + var(--pad));
+  background: var(--color-card);
+  color: var(--color-foreground);
+  text-decoration: none;
+  transition:
+    transform var(--motion-press) var(--ease-smooth),
+    background-color 250ms var(--ease-smooth),
+    border-color 250ms var(--ease-smooth),
+    color 250ms var(--ease-smooth);
+}
+.level-action > svg {
+  margin-bottom: 8px;
+  color: var(--color-primary);
+}
+.level-action-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.level-action-title .local-tag {
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.level-action-help {
+  color: var(--color-muted-foreground);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.level-action:hover {
+  border-color: var(--color-primary);
+  background: var(--color-accent);
+  transform: translateY(-2px);
+}
+.level-action[aria-current='page'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+.level-action[aria-current='page']:hover {
+  background: var(--color-primary-hover);
+}
+.level-action[aria-current='page'] > :is(svg, .level-action-help) {
+  color: inherit;
+}
+.level-compare {
+  justify-self: start;
+  min-height: 48px;
+  font-size: 16px;
+}
+@media (max-width: 600px) {
+  .level-actions {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .level-action {
+    --pad: 18px;
+    grid-template-columns: auto 1fr;
+    min-height: 88px;
+  }
+  .level-action > svg {
+    grid-row: span 2;
+    align-self: center;
+    margin: 0;
+  }
+  .level-action-help {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .level-action:hover {
+    transform: none;
+  }
 }
 .level-panels {
   position: relative;

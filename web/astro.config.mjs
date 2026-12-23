@@ -19,7 +19,9 @@ export default defineConfig({
       return [
         [`/${id}/`, `${base}/${slug}/`],
         [`/${id}/how-it-works/`, `${base}/${slug}/?view=how-it-works`],
-        [`/${id}/${i === 2 ? 'run-locally' : 'try'}/`, `${base}/${slug}/`],
+        i === 2
+          ? [`/${id}/run-locally/`, `${base}/${slug}/`]
+          : [`/${id}/try/`, `${base}/${slug}/?view=try`],
       ];
     }),
   ),

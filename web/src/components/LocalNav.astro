@@ -1,39 +1,56 @@
 ---
+import { MessageSquareText, Terminal, Workflow } from 'lucide-react';
 import { withBase } from '@/lib/paths';
-import SlidingToggle from './SlidingToggle.astro';
-import AnimatedButton from './AnimatedButton.astro';
 interface Props {
   name: string;
   slug: string;
-  local?: boolean;
+  local: boolean;
+  defaultView: 'try' | 'how-it-works';
 }
-const { name, slug, local = false } = Astro.props;
+const { name, slug, local, defaultView } = Astro.props;
+const how = {
+  view: 'how-it-works',
+  title: 'How it works',
+  help: 'See each stage of the pipeline',
+  Icon: Workflow,
+  soon: false,
+};
+const demo = local
+  ? {
+      view: 'try',
+      title: 'Run locally',
+      help: 'Set it up on your own machine',
+      Icon: Terminal,
+      soon: false,
+    }
+  : {
+      view: 'try',
+      title: 'Try it',
+      help: 'Ask questions on your own PDF',
+      Icon: MessageSquareText,
+      // Only a locked demo gives way to How it works.
+      soon: defaultView !== 'try',
+    };
+const actions = defaultView === 'try' ? [demo, how] : [how, demo];
 ---
 
-<nav class="local-nav" aria-label={`${name} navigation`}>
-  <AnimatedButton
-    href={withBase('/compare/')}
-    class="back-link pill"
-    data-back-compare
-  >
-    ← Compare
-  </AnimatedButton>
-  <SlidingToggle label={`${name} view`}>
+<nav class="level-actions" aria-label={`${name} navigation`}>
+  {actions.map(({ view, title, help, Icon, soon }) => (
     <a
-      data-option
-      data-view-link="try"
-      href={withBase(`/${slug}/`)}
-      aria-current="page"
+      class="level-action"
+      data-view-link={view}
+      href={withBase(`/${slug}/?view=${view}`)}
+      aria-current={view === defaultView ? 'page' : undefined}
     >
-      {local ? 'Run locally' : 'Try it'}
-      {local && <small class="local-tag">Local only</small>}
+      <Icon size={28} aria-hidden="true" />
+      <span class="level-action-title">
+        {title}
+        {soon && <small class="local-tag">Coming soon</small>}
+      </span>
+      <span class="level-action-help">{help}</span>
     </a>
-    <a
-      data-option
-      data-view-link="how-it-works"
-      href={withBase(`/${slug}/?view=how-it-works`)}
-    >
-      How it works
-    </a>
-  </SlidingToggle>
+  ))}
+  <a class="pill pill-secondary level-compare" href={withBase('/compare/')}>
+    ← Compare all three levels
+  </a>
 </nav>
