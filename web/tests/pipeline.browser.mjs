@@ -338,16 +338,17 @@ const cases = {
   'closing during the opening scroll still lands on the card': () =>
     visit({}, 'pipeline/', async (page) => {
       await card(page, 'naive').click();
-      await page.evaluate(async () => {
+      const stopped = await page.evaluate(async () => {
         while (scrollY < 20) await new Promise(requestAnimationFrame);
         document.dispatchEvent(
           new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
         );
+        return scrollY;
       });
       await still(page);
       await closes(page, 'naive');
       assert.ok(
-        (await page.evaluate(() => scrollY)) < 200,
+        (await page.evaluate(() => scrollY)) <= stopped + 1,
         'the old scroll carried on',
       );
     }),
