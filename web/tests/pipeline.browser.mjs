@@ -91,7 +91,7 @@ const look = (page) =>
         (heading) => shown(heading) && heading.textContent === 'Known limits',
       ).length,
       search: location.search,
-      shells: all('.expand-shell').length,
+      moving: document.documentElement.classList.contains('is-expanding'),
     };
   });
 const closed = {
@@ -100,7 +100,7 @@ const closed = {
   panels: [],
   limits: 0,
   search: '',
-  shells: 0,
+  moving: false,
 };
 const opened = (slug) => ({
   cards: closed.cards.filter((card) => card !== slug),
@@ -108,7 +108,7 @@ const opened = (slug) => ({
   panels: [slug],
   limits: 1,
   search: `?level=${slug}`,
-  shells: 0,
+  moving: false,
 });
 const card = (page, slug) => page.locator(`[data-level-open="${slug}"]`);
 const focusedText = (page) =>
@@ -117,7 +117,7 @@ const focusedText = (page) =>
 async function settled(page, slug) {
   await page.waitForFunction(
     (slug) =>
-      !document.querySelector('.expand-shell, .is-mounting') &&
+      !document.querySelector('.is-expanding, .is-mounting') &&
       document
         .querySelector(`#${slug}-panel [data-pipeline]`)
         .classList.contains('pipeline-enhanced'),
@@ -205,7 +205,7 @@ async function openSwitchClose(page) {
 // Everything the pipeline added is gone and the reader is back at its card.
 async function closes(page, slug) {
   await page.waitForFunction(
-    () => !document.querySelector('.expand-shell, .pipeline-enhanced'),
+    () => !document.querySelector('.is-expanding, .pipeline-enhanced'),
   );
   await page.waitForFunction(() => !location.search);
   assert.deepEqual(await look(page), closed);
@@ -296,7 +296,8 @@ const cases = {
             window.seen.add(
               cards.filter((card) => card.getClientRects().length).length,
             );
-          if (document.querySelector('.expand-shell')) window.seen.add('shell');
+          if (document.querySelector('.is-expanding'))
+            window.seen.add('moving');
           if (performance.now() < 1000) requestAnimationFrame(record);
         };
         requestAnimationFrame(record);
@@ -335,22 +336,102 @@ const cases = {
         assert.equal(await page.locator('.is-mounting').count(), 0);
       }
     }),
-  'closing during the opening scroll still lands on the card': () =>
+  'opening is one movement, from the card to the finished panel': () =>
+    Promise.all(
+      [1280, 375].map((width) =>
+        visit(
+          { viewport: { width, height: 900 } },
+          'pipeline/',
+          async (page) => {
+            const seen = await page.evaluate(async () => {
+              const root = document.documentElement;
+              const card = document.querySelector('[data-level-open="naive"]');
+              const panel = document.querySelector('#naive-panel');
+              const from = card.offsetWidth;
+              const widths = [],
+                stretched = [];
+              card.click();
+              const frame = () => new Promise(requestAnimationFrame);
+              const moves = () =>
+                document
+                  .getAnimations()
+                  .filter(({ effect }) =>
+                    effect.pseudoElement?.startsWith('::view-transition'),
+                  );
+              const isBox = ({ effect, animationName }) =>
+                !animationName &&
+                effect.pseudoElement === '::view-transition-group(pipeline)';
+              const limit = performance.now() + 5000;
+              while (!moves().some(isBox) && performance.now() < limit)
+                await frame();
+              // Steps through the movement, so a busy machine sees every part of it.
+              const all = moves();
+              const { duration } = all.find(isBox).effect.getTiming();
+              all.forEach((move) => move.pause());
+              for (let step = 0; step < 20; step++) {
+                all.forEach((move) => {
+                  move.currentTime = (duration * step) / 20;
+                });
+                const width = (part) =>
+                  parseFloat(
+                    getComputedStyle(
+                      root,
+                      `::view-transition-${part}(pipeline)`,
+                    ).width,
+                  );
+                widths.push(width('group'));
+                if (Math.abs(width('new') - panel.offsetWidth) > 1)
+                  stretched.push(width('new'));
+              }
+              all.forEach((move) => move.play());
+              while (
+                root.classList.contains('is-expanding') &&
+                performance.now() < limit
+              )
+                await frame();
+              // Nothing is left to load, fade or scroll once it stops.
+              const top = scrollY;
+              const ready =
+                !!panel.querySelector('.pipeline-enhanced') &&
+                !document.querySelector('.is-mounting');
+              await new Promise((done) => setTimeout(done, 700));
+              return {
+                from,
+                to: panel.offsetWidth,
+                widths,
+                stretched,
+                ready,
+                moved: scrollY - top,
+              };
+            });
+            assert.ok(
+              Math.abs(seen.widths[0] - seen.from) < 2,
+              'not from the card',
+            );
+            seen.widths.forEach((width, i) =>
+              assert.ok(!i || width >= seen.widths[i - 1] - 0.5, 'it shrank'),
+            );
+            assert.ok(Math.abs(seen.widths.at(-1) - seen.to) < 2);
+            assert.deepEqual(seen.stretched, []);
+            assert.ok(seen.ready, 'the stages arrived late');
+            assert.equal(seen.moved, 0, 'the page scrolled afterwards');
+          },
+        ),
+      ),
+    ),
+  'Escape at any point while it opens closes it again': () =>
     visit({}, 'pipeline/', async (page) => {
-      await card(page, 'naive').click();
-      const stopped = await page.evaluate(async () => {
-        while (scrollY < 20) await new Promise(requestAnimationFrame);
-        document.dispatchEvent(
-          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-        );
-        return scrollY;
-      });
-      await still(page);
-      await closes(page, 'naive');
-      assert.ok(
-        (await page.evaluate(() => scrollY)) <= stopped + 1,
-        'the old scroll carried on',
-      );
+      for (const wait of [0, 40, 200, 450]) {
+        await page.evaluate(async (wait) => {
+          document.querySelector('[data-level-open="naive"]').click();
+          if (wait) await new Promise((done) => setTimeout(done, wait));
+          document.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+          );
+        }, wait);
+        await page.waitForTimeout(900);
+        await closes(page, 'naive');
+      }
     }),
   'a reader who scrolls while it opens is left alone': () =>
     visit({}, 'pipeline/', async (page) => {
@@ -366,6 +447,7 @@ const cases = {
     visit({}, 'pipeline/', async (page) => {
       // Never answered, like a stalled connection.
       await page.route(/ScrollTrigger/, () => {});
+      await page.reload({ waitUntil: 'load' });
       await card(page, 'naive').click();
       await page.waitForTimeout(2600);
       const opacity = await page
@@ -375,12 +457,27 @@ const cases = {
       assert.equal(await page.locator('.is-mounting').count(), 0);
       await page.unrouteAll({ behavior: 'ignoreErrors' });
     }),
+  'a click still counts when the window is resized just before it': () =>
+    visit({}, 'pipeline/', async (page) => {
+      // Stalled, so the click is still waiting when the resize is handled.
+      await page.route(/ScrollTrigger/, () => {});
+      await page.reload({ waitUntil: 'load' });
+      await page.evaluate(async () => {
+        Object.defineProperty(window, 'innerWidth', { value: innerWidth - 1 });
+        dispatchEvent(new Event('resize'));
+        await new Promise((done) => setTimeout(done, 90));
+        document.querySelector('[data-level-open="naive"]').click();
+      });
+      await page.waitForTimeout(2600);
+      assert.deepEqual(await look(page), opened('naive'));
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+    }),
   'reduced motion opens, switches and closes at once': () =>
     visit({ reducedMotion: 'reduce' }, 'pipeline/', async (page) => {
       const now = (selector) =>
         page.evaluate((selector) => {
           document.querySelector(selector).click();
-          return document.querySelectorAll('.expand-shell').length;
+          return document.querySelectorAll('.is-expanding').length;
         }, selector);
       assert.equal(await now('[data-level-open="naive"]'), 0);
       assert.deepEqual(await look(page), opened('naive'));

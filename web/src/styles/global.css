@@ -753,18 +753,98 @@ pre {
 .is-mounting .pipeline-panel > :not(.pipeline-panel-head) {
   opacity: 0;
 }
-/* The empty box that grows or shrinks between a card and its panel. */
-.expand-shell {
-  position: absolute;
-  z-index: 6;
-  overflow: hidden;
-  border: 1px solid var(--color-input);
-  pointer-events: none;
+/* Opening and closing move between two pictures of the page. src/scripts/explorer.ts
+   sizes the 'pipeline' box and sets the --expand values. */
+.is-expanding .site-header {
+  view-transition-name: site-header;
 }
-.expand-shell > * {
-  position: absolute;
+.is-expanding::view-transition-group(*) {
+  box-sizing: border-box;
+  overflow: clip;
+  border: 1px solid var(--color-input);
+  animation-duration: var(--expand-ms, 600ms);
+  animation-timing-function: var(--ease-expand);
+}
+.is-expanding::view-transition-group(root),
+.is-expanding::view-transition-group(site-header) {
+  overflow: visible;
+  border: 0;
+}
+.is-expanding::view-transition-group(pipeline) {
+  z-index: 1;
+}
+.is-expanding::view-transition-group(site-header) {
+  z-index: 2;
+}
+/* Pictures keep their own size, so text is uncovered rather than stretched. The old
+   one is gone before the new one is readable, so their words never mix. */
+.is-expanding::view-transition-old(*),
+.is-expanding::view-transition-new(*) {
+  top: -1px;
+  left: -1px;
+  width: auto;
+  height: auto;
+}
+.is-expanding::view-transition-old(*) {
+  animation: expand-out calc(var(--expand-ms, 600ms) * 0.3) linear both;
+}
+.is-expanding::view-transition-new(*) {
+  animation: expand-in calc(var(--expand-ms, 600ms) * 0.45)
+    calc(var(--expand-ms, 600ms) * 0.25) linear both;
+}
+/* A closing panel is nearly card-sized before the card's own outline shows. */
+.is-expanding:not(:has([data-open]))::view-transition-new(pipeline) {
+  animation-delay: calc(var(--expand-ms, 600ms) * 0.4);
+}
+.is-expanding::view-transition-old(root),
+.is-expanding::view-transition-new(root) {
   top: 0;
   left: 0;
+}
+.is-expanding::view-transition-old(site-header),
+.is-expanding::view-transition-new(site-header) {
+  top: 0;
+  left: 0;
+  animation: none;
+}
+.is-expanding::view-transition-old(site-header) {
+  opacity: 0;
+}
+.is-expanding::view-transition-old(root) {
+  animation: expand-away var(--expand-ms, 600ms) var(--ease-expand) both;
+}
+.is-expanding::view-transition-new(root) {
+  animation:
+    expand-in calc(var(--expand-ms, 600ms) * 0.45) linear both,
+    expand-arrive var(--expand-ms, 600ms) var(--ease-expand) both;
+}
+.is-expanding:not(:has([data-open]))::view-transition-old(root) {
+  animation:
+    expand-out calc(var(--expand-ms, 600ms) * 0.3) linear both,
+    expand-away var(--expand-ms, 600ms) var(--ease-expand) both;
+}
+.is-expanding:not(:has([data-open]))::view-transition-new(root) {
+  animation-delay: calc(var(--expand-ms, 600ms) * 0.25), 0s;
+}
+@keyframes expand-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes expand-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes expand-away {
+  to {
+    transform: translateY(calc(-1 * var(--expand-shift, 0px)));
+  }
+}
+@keyframes expand-arrive {
+  from {
+    transform: translateY(var(--expand-shift, 0px));
+  }
 }
 /* Where pinned stages stop. src/scripts/pipeline.ts reads this. */
 [data-pipeline] {
@@ -1636,6 +1716,8 @@ html[data-tab-hidden] .marquee-track,
 
 :root {
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Starts gently: --ease-smooth covers half of a large move in its first few frames. */
+  --ease-expand: cubic-bezier(0.45, 0.05, 0.1, 1);
   --motion-press: 150ms;
   --motion-label: 250ms;
   --pill-duration: 380ms;
