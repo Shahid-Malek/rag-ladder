@@ -87,6 +87,8 @@ export function mountSections() {
             lines.push(document.createDocumentFragment());
           else lines.at(-1)!.append(node);
         });
+        // The original line breaks are still here and would add empty lines.
+        heading.replaceChildren();
         lines.forEach((fragment, i) => {
           const line = document.createElement('span');
           line.className = 'section-headline-line';

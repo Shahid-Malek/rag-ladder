@@ -215,6 +215,34 @@ async function selections(context) {
     });
 }
 
+// Headings are split into lines while they enter; that must not move the page.
+async function headingsKeepTheirHeight(context) {
+  for (const route of ['', 'compare/'])
+    await visit(context, route, async (page) => {
+      const heights = await page.evaluate(async () => {
+        const found = [];
+        for (const heading of document.querySelectorAll('[data-section] h2')) {
+          const before = heading.offsetHeight;
+          const text = heading.textContent.trim();
+          heading.scrollIntoView({ block: 'center', behavior: 'instant' });
+          const limit = performance.now() + 1000;
+          while (performance.now() < limit) {
+            if (heading.querySelector('.section-headline-line')) {
+              found.push({ text, before, during: heading.offsetHeight });
+              break;
+            }
+            await new Promise(requestAnimationFrame);
+          }
+        }
+        return found;
+      });
+      // One already on screen when the page loads does not animate.
+      assert.ok(heights.length, `${route}: no headings animated`);
+      for (const { text, before, during } of heights)
+        assert.equal(during, before, `"${text}" changes height`);
+    });
+}
+
 try {
   await Promise.all(
     [375, 768, 1280].flatMap((width) =>
@@ -226,6 +254,7 @@ try {
         for (const route of routes) await visit(context, route);
         await homeHero(context, width);
         await selections(context);
+        if (reducedMotion !== 'reduce') await headingsKeepTheirHeight(context);
         await context.close();
         console.log(`${width}px, motion ${reducedMotion}: passed`);
       }),
