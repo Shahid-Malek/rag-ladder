@@ -33,11 +33,10 @@ const evidence = levels.map((level) => {
   description="Choose Naive, Intermediate and Advanced to inspect their saved retrieval evidence and its limits."
 >
   <PageHeader
-    eyebrow="THE SAVED EVIDENCE"
     title="Open a window into the results."
     description={`37 documents. 200 questions. Select the levels you want to inspect together. ${searchOnlyNote}`}
   />
-  <Section eyebrow="THE SAVED EVIDENCE" class="page-section">
+  <Section class="page-section" aria-label="Evidence by level">
     <p class="mb-8 max-w-3xl text-body text-muted-foreground">
       {significanceNote} A difference that is not distinguishable is not proof
       of equal performance. Question-type findings are exploratory. Generated

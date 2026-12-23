@@ -53,7 +53,6 @@ const runSteps = [
   description={info.summary}
 >
   <PageHeader
-    eyebrow={info.name.toUpperCase()}
     title={`${info.name}, with your notes.`}
     description={info.summary}
   />
@@ -69,7 +68,6 @@ const runSteps = [
     </div>
     <div class="level-panels mt-8">
       <Section
-        eyebrow={info.name.toUpperCase()}
         data-view-panel="try"
         aria-label={info.id === 'l3' ? 'Run locally' : 'Try it'}
       >
@@ -87,10 +85,12 @@ const runSteps = [
               {runSteps.map((step) => (
                 <li>
                   <p>{step.text}</p>
-                  {step.commands.map((command) => (
-                    <pre><code>{command}</code></pre>
-                  ))}
-                  {step.note && <p class="text-muted-foreground">{step.note}</p>}
+                  {step.commands.map(
+                    (command) => <pre><code>{command}</code></pre>,
+                  )}
+                  {step.note && (
+                    <p class="text-muted-foreground">{step.note}</p>
+                  )}
                 </li>
               ))}
             </ol>

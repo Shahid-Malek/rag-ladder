@@ -46,6 +46,17 @@ async function visit(context, route, run) {
   await run?.(page);
   const state = await page.evaluate(() => ({
     overflow: document.documentElement.scrollWidth - innerWidth,
+    // No section draws a number or a divider line, by markup or by CSS.
+    dividers: [...document.querySelectorAll('main, main [data-section]')]
+      .filter((element) => {
+        const style = getComputedStyle(element);
+        return (
+          style.counterReset !== 'none' ||
+          parseFloat(style.borderTopWidth) > 0 ||
+          parseFloat(style.borderBottomWidth) > 0
+        );
+      })
+      .map((element) => element.className),
     stored: [
       ...Object.keys(localStorage),
       ...Object.keys(sessionStorage),
@@ -53,6 +64,7 @@ async function visit(context, route, run) {
     ],
   }));
   assert.ok(state.overflow <= 0, `${route}: ${state.overflow}px overflow`);
+  assert.deepEqual(state.dividers, [], `${route}: section dividers`);
   assert.deepEqual(state.stored, [], `${route}: storage used`);
   assert.deepEqual(problems, [], route);
   await page.close();
@@ -146,11 +158,6 @@ async function homeHero(context, width) {
         offCentre: Math.abs(
           middle(box('.hero-copy')) - middle(box('.hero-stat-panel')),
         ),
-        // Only sections that print a number may take one, so none is skipped.
-        counted: [...document.querySelectorAll('main *')].filter(
-          (element) => getComputedStyle(element).counterIncrement !== 'none',
-        ).length,
-        printed: document.querySelectorAll('main .section-number').length,
       };
     });
     assert.equal(layout.values.length, 15);
@@ -165,7 +172,6 @@ async function homeHero(context, width) {
     assert.ok(Math.max(...layout.gaps) <= 80, `${width}px: ${layout.gaps}`);
     if (width > 1000) assert.ok(layout.offCentre < 2, `${layout.offCentre}px`);
     else assert.ok(layout.panelTop > layout.copyBottom, 'cards above headline');
-    assert.equal(layout.counted, layout.printed);
   });
 }
 

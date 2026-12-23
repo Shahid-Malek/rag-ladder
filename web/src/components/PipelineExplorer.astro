@@ -20,7 +20,7 @@ const contentId = info
   data-fixed-level={info?.slug}
 >
   {!info && (
-    <Section eyebrow="CHOOSE A PIPELINE">
+    <Section aria-label="Choose a pipeline">
       <LevelChoices
         options={levels}
         selected={[levels[0].slug]}

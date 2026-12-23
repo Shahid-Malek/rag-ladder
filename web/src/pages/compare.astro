@@ -55,11 +55,10 @@ const definitions = [
   description="Compare the RAG-Ladder implementations, search scores and trade-offs. The saved evaluation covers 184 answerable questions and excludes generated answers."
 >
   <PageHeader
-    eyebrow="THE COMPARISON"
     title="What does another level add?"
     description="Inspect the implementation and the saved evidence together. A higher overall mean does not mean every question type improves."
   />
-  <Section eyebrow="THE LADDER" class="page-section">
+  <Section class="page-section" aria-label="Scores by level">
     <Stats2 stats={levelStats} />
     <p class="mt-6 max-w-3xl text-body text-muted-foreground">
       {significanceNote} {rightPageNote} {searchOnlyNote}
@@ -68,7 +67,7 @@ const definitions = [
       <LevelTabs levels={levels} client:visible />
     </div>
   </Section>
-  <Section eyebrow="THE SAVED MEASUREMENTS" class="page-section">
+  <Section class="page-section">
     <h2 class="mb-6 text-4xl">The saved measurements.</h2>
     <dl class="mb-8 grid gap-x-12 gap-y-5 text-body md:grid-cols-2">
       {definitions.map(([term, meaning]) => (
@@ -141,7 +140,7 @@ const definitions = [
       returns at most five passages.
     </p>
   </Section>
-  <Section eyebrow="TRADE-OFFS YOU CAN INSPECT" class="page-section">
+  <Section class="page-section">
     <h2 class="mb-6 text-4xl">Trade-offs you can inspect.</h2>
     <div
       class="table-wrap"

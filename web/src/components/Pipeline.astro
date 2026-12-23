@@ -24,7 +24,7 @@ import type { LevelInfo } from '@/data/levels';
 const { info } = Astro.props as { info: LevelInfo };
 ---
 
-<Section eyebrow="FROM NOTES TO EVIDENCE" class="pipeline-section">
+<Section class="pipeline-section" aria-label={`${info.name} stages`}>
   <div class="pipeline-layout" data-pipeline>
     <aside class="flow-column">
       <nav class="flow-nodes" aria-label={`${info.name} pipeline stages`}>
@@ -121,7 +121,7 @@ const { info } = Astro.props as { info: LevelInfo };
     </div>
   </div>
 </Section>
-<Section eyebrow="KNOWN LIMITS">
+<Section>
   <div class="panel">
     <h2 class="text-3xl">Known limits</h2>
     <ul class="mt-6 list-disc space-y-4 pl-5">

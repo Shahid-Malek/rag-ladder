@@ -559,8 +559,7 @@ export default function TryDemo({ level }: { level: Level }) {
         </div>
       ) : !session ? (
         <article className="panel max-w-3xl">
-          <p className="eyebrow">01 / BEFORE YOU UPLOAD</p>
-          <h2 className="mt-4 text-3xl">Read the data notice.</h2>
+          <h2 className="text-3xl">Read the data notice.</h2>
           <p className="mt-5 text-body leading-relaxed">
             {notice && publicNotice(notice.notice)}
           </p>
@@ -687,8 +686,7 @@ export default function TryDemo({ level }: { level: Level }) {
             </Dialog>
           </div>
           <article className="panel">
-            <p className="eyebrow">02 / ADD YOUR NOTES</p>
-            <h2 className="mb-6 mt-4 text-3xl">
+            <h2 className="mb-6 text-3xl">
               A small collection. Your questions.
             </h2>
             <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
@@ -793,8 +791,7 @@ export default function TryDemo({ level }: { level: Level }) {
             </div>
           </article>
           <article className="panel">
-            <p className="eyebrow">03 / ASK YOUR NOTES</p>
-            <h2 className="mt-4 text-3xl">Follow the evidence.</h2>
+            <h2 className="text-3xl">Follow the evidence.</h2>
             <p className="mt-4 text-body text-muted-foreground">
               {level === 1
                 ? 'Naive answers each question independently. The conversation below is kept for your reference.'

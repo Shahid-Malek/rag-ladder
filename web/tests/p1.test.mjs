@@ -177,7 +177,40 @@ test('hero keeps its headline, description and four buttons without the extra li
     copy,
     /can only be run locally|STUDENT-NOTES|STEP BY STEP|Explore the (ladder|pipelines)/i,
   );
-  assert.doesNotMatch(hero(), /section-marker/);
+});
+
+test('no page has a section number, small label or divider line', () => {
+  const labels =
+    /THE LADDER|FROM NOTES TO EVIDENCE|CHOOSE A PIPELINE|KNOWN LIMITS|BUILT FROM INSPECTABLE PARTS|THREE APPROACHES, STEP BY STEP|YOUR NOTES, YOUR QUESTIONS|THE COMPARISON|THE SAVED (MEASUREMENTS|EVIDENCE)|TRADE-OFFS YOU CAN INSPECT|LEGAL \/|PRIVACY NOTICE|COOKIES AND STORAGE|PAGE NOT FOUND/;
+  for (const file of htmlFiles) {
+    assert.doesNotMatch(
+      read(file),
+      /section-(line|marker|number)|<p class="eyebrow">(?![^<]*\/ STAGE)/,
+      file,
+    );
+    assert.doesNotMatch(visible(read(file)), labels, file);
+  }
+  for (const file of files.filter((name) => /\.(css|m?js)$/.test(name)))
+    assert.doesNotMatch(read(file), /section-(line|marker|number)/, file);
+  // The real demo is not rendered while it is locked, so check its source.
+  assert.doesNotMatch(
+    readFileSync(
+      new URL('../src/components/TryDemo.tsx', import.meta.url),
+      'utf8',
+    ),
+    /0\d \/ [A-Z]/,
+  );
+});
+
+test('every section has a heading or an accessible name', () => {
+  for (const file of htmlFiles)
+    for (const [section, attributes] of read(file).matchAll(
+      /<section([^>]*)>[\s\S]*?<\/section>/g,
+    ))
+      assert.ok(
+        /aria-label(ledby)?="/.test(attributes) || /<h[12]\b/.test(section),
+        `${file}: unnamed <section${attributes}>`,
+      );
 });
 
 test('significance and speed notes appear on Compare and not on the homepage', () => {

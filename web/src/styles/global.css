@@ -273,7 +273,6 @@
   padding-block: 64px 40px;
 }
 .page-header h1 {
-  margin-top: 20px;
   max-width: 1000px;
   font-size: clamp(44px, 6vw, 80px);
   line-height: 1.05;
@@ -1291,11 +1290,8 @@ pre {
 .tech-banner {
   padding-block: 40px;
   background: var(--color-panel);
-  border-block: 1px solid var(--color-input);
-  min-height: 185px;
 }
 .tech-marquee {
-  margin-top: 32px;
   mask-image: linear-gradient(
     to right,
     transparent,
@@ -1322,9 +1318,6 @@ pre {
 }
 .marquee-track {
   will-change: transform;
-}
-.level-ideas {
-  padding-block: 100px;
 }
 .parts-swap {
   min-height: 230px;
@@ -1434,73 +1427,24 @@ html[data-tab-hidden] .marquee-track,
   --motion-label: 250ms;
   --pill-duration: 380ms;
 }
-main {
-  counter-reset: section;
-}
-.section-marker {
-  counter-increment: section;
-}
 .section-block {
   position: relative;
-  padding-block: clamp(48px, 6vw, 80px);
+  padding-block: clamp(64px, 8vw, 112px);
   background: var(--color-background);
 }
 .section-block[data-section-tone='1'] {
   background: var(--color-card);
 }
-.section-line {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: var(--color-input);
-  transform-origin: left;
-  pointer-events: none;
-}
-.section-marker {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 28px;
-  color: var(--color-muted-foreground);
-}
-.section-number {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-.section-number::before {
-  content: counter(section, decimal-leading-zero);
-}
 .section-headline-line {
   display: inline-block;
-}
-[data-section-pending] > .section-line {
-  transform: scaleX(0);
-}
-[data-section-pending] > .section-content > .section-marker {
-  opacity: 0;
 }
 .section-block.checkpoint {
   min-height: 0;
   contain-intrinsic-size: auto 350px;
 }
-@media (prefers-reduced-motion: reduce) {
-  [data-section-pending] > .section-line {
-    transform: none;
-  }
-  [data-section-pending] > .section-content > .section-marker {
-    opacity: 1;
-  }
-}
-.section-block.tech-banner > .section-content > .section-marker {
-  width: min(1200px, calc(100% - 48px));
-  margin-inline: auto;
-}
 .section-block.tech-banner {
   background: var(--color-panel);
   padding-block: 40px;
-}
-.section-block.tech-banner > .section-line {
-  display: none;
 }
 .tech-marquee .marquee-copy {
   min-width: 100vw;
@@ -1513,6 +1457,10 @@ main {
 .section-block.page-section {
   margin-block: 0;
 }
+/* Page tops keep their own height; the wider spacing is for sections below. */
+.section-block[data-section-hero] {
+  padding-block: clamp(48px, 6vw, 80px);
+}
 .section-block.page-header {
   padding-bottom: 48px;
 }
@@ -1522,15 +1470,6 @@ main {
 .section-block.levels,
 .section-block.level-ideas {
   min-height: 0;
-  padding-block: clamp(56px, 7vw, 96px);
-}
-.section-block.checkpoint .section-content > .section-marker {
-  margin-bottom: 24px;
-}
-@media (max-width: 767px) {
-  .section-block.tech-banner > .section-content > .section-marker {
-    width: calc(100% - 32px);
-  }
 }
 .sliding-indicator,
 .sliding-ghost {
@@ -1642,15 +1581,6 @@ main {
     min-height: 0;
   }
 }
-.section-block.tech-banner {
-  border-top: 0;
-}
-.section-block.tech-banner > .section-line {
-  display: block;
-}
-.section-block[data-section-pending] > .section-content > .section-marker {
-  pointer-events: none;
-}
 .section-block {
   --section-surface: var(--color-background);
   background: var(--section-surface);
@@ -1667,21 +1597,6 @@ main {
 .section-block.tech-banner {
   --section-surface: var(--color-panel);
   background: var(--section-surface);
-}
-.section-block > .section-content > .section-marker {
-  position: absolute;
-  top: -8px;
-  left: max(16px, calc((100% - 1216px) / 2));
-  z-index: 1;
-  width: max-content;
-  max-width: calc(100% - 32px);
-  padding-inline: 8px;
-  margin: 0;
-  background: var(--section-surface);
-}
-.section-block.tech-banner > .section-content > .section-marker {
-  width: max-content;
-  margin: 0;
 }
 .section-block.prose {
   max-width: none;
