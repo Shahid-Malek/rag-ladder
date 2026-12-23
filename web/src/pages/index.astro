@@ -59,7 +59,7 @@ import { withBase } from '@/lib/paths';
       <ProductStage />
     </div>
   </Section>
-  <Section eyebrow="THE LADDER" class="levels" id="levels" data-spy="levels">
+  <Section class="levels" id="levels" data-spy="levels">
     <div class="section-heading">
       <div>
         <h2 class="text-display">
@@ -79,12 +79,7 @@ import { withBase } from '@/lib/paths';
   </Section>
   <TechLogos />
   <LevelSection />
-  <Section
-    eyebrow="YOUR NOTES, YOUR QUESTIONS"
-    class="checkpoint"
-    id="closing"
-    data-spy="evidence"
-  >
+  <Section class="checkpoint" id="closing" data-spy="evidence">
     <div class="checkpoint-inner">
       <div>
         <h2>
@@ -142,7 +137,6 @@ import { withBase } from '@/lib/paths';
     min-height: 48px;
   }
   .levels {
-    padding-block: 112px;
     scroll-margin-top: 24px;
   }
   .section-heading {
@@ -152,15 +146,9 @@ import { withBase } from '@/lib/paths';
     gap: 48px;
     margin-bottom: 48px;
   }
-  .section-heading .eyebrow {
-    margin-bottom: 24px;
-  }
   .section-heading > p {
     max-width: 280px;
     color: var(--color-muted-foreground);
-  }
-  .checkpoint {
-    padding-block: 72px;
   }
   .checkpoint-inner {
     display: flex;
@@ -172,7 +160,6 @@ import { withBase } from '@/lib/paths';
     font-size: clamp(28px, 4vw, 48px);
     line-height: 1.1;
     color: var(--color-foreground);
-    margin-top: 20px;
   }
   .checkpoint-inner > p {
     max-width: 400px;
@@ -200,9 +187,6 @@ import { withBase } from '@/lib/paths';
     h1 {
       font-size: clamp(3rem, 12vw, 5rem);
     }
-    .levels {
-      padding-block: 64px;
-    }
     .section-heading,
     .checkpoint-inner {
       flex-direction: column;
@@ -214,9 +198,6 @@ import { withBase } from '@/lib/paths';
     }
     .section-heading {
       margin-bottom: 32px;
-    }
-    .checkpoint {
-      padding-block: 48px;
     }
   }
 </style>

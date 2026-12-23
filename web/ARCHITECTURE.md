@@ -4,15 +4,15 @@ Astro builds every route to static HTML (`output: 'static'`). React is only used
 
 ## Routes
 
-| Route | Source | Notes |
-| --- | --- | --- |
-| `/rag-ladder/` | `src/pages/index.astro` | Overview, headline metrics, level sections |
-| `/rag-ladder/{naive,intermediate,advanced}/` | `src/pages/[level]/index.astro` | One page per level; `?view=how-it-works` switches to the pipeline walkthrough. Naive and Intermediate include the (locked) demo; Advanced links to local setup |
-| `/rag-ladder/pipeline/` | `src/pages/pipeline.astro` | Pipeline explorer; `?level=` selects one level, Naive by default |
-| `/rag-ladder/compare/` | `src/pages/compare.astro` | Side-by-side stacks and metrics |
-| `/rag-ladder/results/` | `src/pages/results.astro` | Saved evidence by level and question type; `?levels=` selects levels, all three by default |
-| `/rag-ladder/{privacy,cookies}/` | `src/pages/*.astro` | Draft notices describing actual browser behaviour |
-| 404 | `src/pages/404.astro` | `noindex`, no canonical |
+| Route                                        | Source                          | Notes                                                                                                                                                                                                                                                                         |
+| -------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/rag-ladder/`                               | `src/pages/index.astro`         | Overview, headline metrics, level sections                                                                                                                                                                                                                                    |
+| `/rag-ladder/{naive,intermediate,advanced}/` | `src/pages/[level]/index.astro` | One page per level with two views, `?view=try` and `?view=how-it-works`. All three show How it works first while `DEMO_LOCKED` is true and Try it (Run locally on Advanced) once it is false. No action card is highlighted until a view is picked; picking one scrolls to it |
+| `/rag-ladder/pipeline/`                      | `src/pages/pipeline.astro`      | Three cards, none open by default. Opening one expands it into its full pipeline and sets `?level=`; closing removes it                                                                                                                                                       |
+| `/rag-ladder/compare/`                       | `src/pages/compare.astro`       | Side-by-side stacks and metrics                                                                                                                                                                                                                                               |
+| `/rag-ladder/results/`                       | `src/pages/results.astro`       | Saved evidence by level and question type; `?levels=` selects levels, all three by default                                                                                                                                                                                    |
+| `/rag-ladder/{privacy,cookies}/`             | `src/pages/*.astro`             | Draft notices describing actual browser behaviour                                                                                                                                                                                                                             |
+| 404                                          | `src/pages/404.astro`           | `noindex`, no canonical                                                                                                                                                                                                                                                       |
 
 Legacy `/l1/`, `/l2/`, `/l3/` paths are redirected by `public/_redirects` (Pages) and by the `redirects` map in `astro.config.mjs` (meta-refresh fallback).
 
@@ -34,13 +34,13 @@ The site lives under `/rag-ladder`. `astro.config.mjs` sets `base`, so Astro exp
 
 ## Islands
 
-| Island | Hydration | Role |
-| --- | --- | --- |
-| `SafeTryDemo` → `LockedDemo` / `TryDemo` | `client:visible` | Demo panel; locked by `DEMO_LOCKED` |
-| `ResultsWindow` | `client:visible` | URL-backed level selection over saved evidence |
-| `LevelTabs` | `client:visible` | Comparison tabs |
-| `PartsSelector` | `client:visible` | Level-section stage picker |
-| `HeroSwarm` | `client:media` | Decorative cursor effect; loads only on hover-capable, fine-pointer devices with motion allowed |
+| Island                                   | Hydration        | Role                                                                                            |
+| ---------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------- |
+| `SafeTryDemo` → `LockedDemo` / `TryDemo` | `client:visible` | Demo panel; locked by `DEMO_LOCKED`                                                             |
+| `ResultsWindow`                          | `client:visible` | URL-backed level selection over saved evidence                                                  |
+| `LevelTabs`                              | `client:visible` | Comparison tabs                                                                                 |
+| `PartsSelector`                          | `client:visible` | Level-section stage picker                                                                      |
+| `HeroSwarm`                              | `client:media`   | Decorative cursor effect; loads only on hover-capable, fine-pointer devices with motion allowed |
 
 `IslandBoundary` wraps islands so a render error shows a safe notice instead of a blank area. `TryDemo` talks to the backend only through `src/lib/api.ts` (typed, validated responses; bearer-token sessions; never an admin key), with uploads checked by `src/lib/uploads.ts` and errors explained by `src/lib/errors.ts`.
 
@@ -48,11 +48,14 @@ The site lives under `/rag-ladder`. `astro.config.mjs` sets `base`, so Astro exp
 
 - `src/scripts/site.ts` mounts page behaviour on every `astro:page-load` and cleans up on `astro:before-swap`: sliding toggles (`src/lib/controls.ts`), level views, metric counters and section reveals.
 - `src/scripts/overview.ts` runs the homepage hero from one 2.5 s clock: the headline changes on odd beats and the three stacked comparisons on even ones. It starts cycling once the page-load count-up (`src/lib/countup.ts`) has finished, and each comparison counts up from zero as it fades in.
-- `src/scripts/sections.ts` reveals sections once as they enter the viewport, using the shared observer in `src/lib/visibility.ts`. Above-the-fold content is never hidden.
+- `src/scripts/sections.ts` reveals section headings and content once as they enter the viewport and alternates section backgrounds, using the shared observer in `src/lib/visibility.ts`. Above-the-fold content is never hidden.
 - `src/scripts/pipeline.ts` with `src/lib/pipeline.ts` pins the pipeline diagram and slides stage cards in with GSAP ScrollTrigger. GSAP is loaded only here, and only when needed.
-- `src/scripts/explorer.ts` handles level selection and scrolling in the pipeline explorer; `src/scripts/header.ts` keeps the header's active-route indicator in sync across navigations.
+- `src/scripts/explorer.ts` opens, switches and closes pipelines on the Pipeline page. It uses the browser's View Transitions: while a picture of the old page is held, the new layout is applied, pinned with `mountPipeline` and scrolled into place, and then only pictures move (the `is-expanding` rules in `global.css`). The real panel is never transformed or resized, which would break GSAP pinning. Browsers without View Transitions, and reduced motion, get the final layout at once. A version counter cancels whatever an earlier click started. On level pages it only mounts the one pipeline.
+- `[level]/index.astro` writes the default view to `data-default-view`; the inline scripts and `site.ts` read it from there.
+- `src/scripts/header.ts` keeps the header's active-route indicator in sync across navigations.
 
 **Fallbacks:**
+
 - With `prefers-reduced-motion: reduce`, the pipeline skips GSAP entirely and keeps the plain vertical card list, section reveals are skipped, and CSS animations are disabled.
 - Without JavaScript, every page still renders its full static content and the pipeline cards stay a readable vertical list. The explorer shows a `<noscript>` notice with direct links to each level's walkthrough.
 - If an animation module fails to load, the native layout is restored.

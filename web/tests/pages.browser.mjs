@@ -19,6 +19,7 @@ const routes = [
   'pipeline/?level=advanced',
   'results/',
   'naive/',
+  'naive/?view=try',
   'naive/?view=how-it-works',
   'intermediate/',
   'advanced/',
@@ -46,6 +47,17 @@ async function visit(context, route, run) {
   await run?.(page);
   const state = await page.evaluate(() => ({
     overflow: document.documentElement.scrollWidth - innerWidth,
+    // No section draws a number or a divider line, by markup or by CSS.
+    dividers: [...document.querySelectorAll('main, main [data-section]')]
+      .filter((element) => {
+        const style = getComputedStyle(element);
+        return (
+          style.counterReset !== 'none' ||
+          parseFloat(style.borderTopWidth) > 0 ||
+          parseFloat(style.borderBottomWidth) > 0
+        );
+      })
+      .map((element) => element.className),
     stored: [
       ...Object.keys(localStorage),
       ...Object.keys(sessionStorage),
@@ -53,6 +65,7 @@ async function visit(context, route, run) {
     ],
   }));
   assert.ok(state.overflow <= 0, `${route}: ${state.overflow}px overflow`);
+  assert.deepEqual(state.dividers, [], `${route}: section dividers`);
   assert.deepEqual(state.stored, [], `${route}: storage used`);
   assert.deepEqual(problems, [], route);
   await page.close();
@@ -71,7 +84,7 @@ const resultPanels = (page) =>
     return panels.map((panel) => panel.querySelector('h2').textContent);
   });
 const pipelinePanels = (page) =>
-  page.$$eval('[data-explorer-panel]:not([hidden])', (panels) =>
+  page.$$eval('.pipeline-panel:not([hidden])', (panels) =>
     panels.map((panel) => panel.dataset.explorerPanel),
   );
 const islandReady = (page) =>
@@ -146,11 +159,6 @@ async function homeHero(context, width) {
         offCentre: Math.abs(
           middle(box('.hero-copy')) - middle(box('.hero-stat-panel')),
         ),
-        // Only sections that print a number may take one, so none is skipped.
-        counted: [...document.querySelectorAll('main *')].filter(
-          (element) => getComputedStyle(element).counterIncrement !== 'none',
-        ).length,
-        printed: document.querySelectorAll('main .section-number').length,
       };
     });
     assert.equal(layout.values.length, 15);
@@ -165,7 +173,6 @@ async function homeHero(context, width) {
     assert.ok(Math.max(...layout.gaps) <= 80, `${width}px: ${layout.gaps}`);
     if (width > 1000) assert.ok(layout.offCentre < 2, `${layout.offCentre}px`);
     else assert.ok(layout.panelTop > layout.copyBottom, 'cards above headline');
-    assert.equal(layout.counted, layout.printed);
   });
 }
 
@@ -197,15 +204,42 @@ async function selections(context) {
     assert.deepEqual(await pressed(page), ['naive', 'advanced']);
     assert.deepEqual(await resultPanels(page), ['Naive', 'Advanced']);
   });
-  for (const [route, slug] of [
-    ['pipeline/', 'naive'],
-    ['pipeline/?level=advanced', 'advanced'],
-    ['pipeline/?level=unknown', 'naive'],
+  for (const [route, open] of [
+    ['pipeline/', []],
+    ['pipeline/?level=advanced', ['advanced']],
+    ['pipeline/?level=unknown', []],
   ])
     await visit(context, route, async (page) => {
-      assert.deepEqual(await pressed(page), [slug], route);
-      assert.deepEqual(await pipelinePanels(page), [slug], route);
+      assert.deepEqual(await pipelinePanels(page), open, route);
       assert.equal(await page.evaluate(() => scrollY), 0, `${route} scrolled`);
+    });
+}
+
+// Headings are split into lines while they enter; that must not move the page.
+async function headingsKeepTheirHeight(context) {
+  for (const route of ['', 'compare/'])
+    await visit(context, route, async (page) => {
+      const heights = await page.evaluate(async () => {
+        const found = [];
+        for (const heading of document.querySelectorAll('[data-section] h2')) {
+          const before = heading.offsetHeight;
+          const text = heading.textContent.trim();
+          heading.scrollIntoView({ block: 'center', behavior: 'instant' });
+          const limit = performance.now() + 1000;
+          while (performance.now() < limit) {
+            if (heading.querySelector('.section-headline-line')) {
+              found.push({ text, before, during: heading.offsetHeight });
+              break;
+            }
+            await new Promise(requestAnimationFrame);
+          }
+        }
+        return found;
+      });
+      // One already on screen when the page loads does not animate.
+      assert.ok(heights.length, `${route}: no headings animated`);
+      for (const { text, before, during } of heights)
+        assert.equal(during, before, `"${text}" changes height`);
     });
 }
 
@@ -220,6 +254,7 @@ try {
         for (const route of routes) await visit(context, route);
         await homeHero(context, width);
         await selections(context);
+        if (reducedMotion !== 'reduce') await headingsKeepTheirHeight(context);
         await context.close();
         console.log(`${width}px, motion ${reducedMotion}: passed`);
       }),

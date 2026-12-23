@@ -1,17 +1,16 @@
 ---
+import { X } from 'lucide-react';
 import Section from './Section.astro';
 import Pipeline from './Pipeline.astro';
-import LevelChoices from './LevelChoices';
+import KnownLimits from './KnownLimits.astro';
+import LevelCards from './LevelCards.astro';
 import { levels, type LevelInfo } from '@/data/levels';
 import { withBase } from '@/lib/paths';
 interface Props {
+  // A level page shows its own pipeline, always open. Without it, cards open one.
   info?: LevelInfo;
 }
 const { info } = Astro.props;
-const choices = info ? [info] : levels;
-const contentId = info
-  ? `${info.slug}-pipeline-explorer`
-  : 'pipeline-explorer-content';
 ---
 
 <div
@@ -19,62 +18,126 @@ const contentId = info
   data-pipeline-explorer
   data-fixed-level={info?.slug}
 >
-  {!info && (
-    <Section eyebrow="CHOOSE A PIPELINE">
-      <LevelChoices
-        options={levels}
-        selected={[levels[0].slug]}
-        label="Choose a pipeline"
-        controls={contentId}
-        caption="Follow each stage"
-      />
-    </Section>
-  )}
-  <div id={contentId} class="explorer-content" aria-busy="false">
-    <div
-      class="pipeline-skeleton panel"
-      data-explorer-loading
-      hidden
-      role="status"
-      aria-label="Loading pipeline stages"
-    >
-      <p>Loading pipeline stages…</p>
-      <div class="skeleton-node mt-6"></div>
-      <div class="skeleton-node mt-4"></div>
-      <div class="skeleton-node mt-4"></div>
-    </div>
-    {choices.map((level, index) => (
-      <div
-        data-explorer-panel={level.slug}
-        aria-label={`${level.name} pipeline`}
-        hidden={index > 0}
-      >
-        {level.slug === 'advanced' && (
-          <div class="notice container mt-8">
-            <p>
+  {info ? (
+    <>
+      <Section class="pipeline-section" aria-label={`${info.name} stages`}>
+        {info.slug === 'advanced' && (
+          <p class="notice mb-8">
+            <span>
               <strong>Local only.</strong> Advanced runs locally on your
               machine.{' '}
-              <a class="underline" href={withBase('/advanced/')}>
+              <a
+                class="underline"
+                data-view-link="try"
+                href={withBase('/advanced/?view=try')}
+              >
                 Run Advanced locally
               </a>
-            </p>
-          </div>
+            </span>
+          </p>
         )}
-        <Pipeline info={level} />
-      </div>
-    ))}
-  </div>
-  {!info && (
-    <noscript>
-      <p class="notice">
-        The selection window needs JavaScript.{' '}
-        <a href={withBase('/naive/?view=how-it-works')}>Naive</a>,{' '}
-        <a href={withBase('/intermediate/?view=how-it-works')}>Intermediate</a>,{' '}
-        <a href={withBase('/advanced/?view=how-it-works')}>
-          Advanced · Local only
-        </a>
-        .
-      </p>
-    </noscript>
+        <Pipeline info={info} />
+      </Section>
+      <KnownLimits info={info} />
+    </>
+  ) : (
+    <>
+      <Section class="pipeline-section" aria-label="Choose a pipeline">
+        <LevelCards />
+        <script is:inline data-astro-rerun>
+          {
+            // Runs before the first paint, so a linked level never shows the closed cards.
+            const root = document.currentScript.closest(
+              '[data-pipeline-explorer]',
+            );
+            const level = new URLSearchParams(location.search).get('level');
+            root.querySelectorAll('[data-level-open]').forEach((card) => {
+              if (card.dataset.levelOpen !== level) return;
+              card.setAttribute('aria-expanded', 'true');
+              root.dataset.open = level;
+            });
+          }
+        </script>
+        {levels.map((level) => (
+          <div
+            class="pipeline-panel"
+            id={`${level.slug}-panel`}
+            data-explorer-panel={level.slug}
+            role="region"
+            aria-labelledby={`${level.slug}-panel-title`}
+            hidden
+          >
+            <div class="pipeline-panel-head">
+              <h2 id={`${level.slug}-panel-title`} tabindex="-1">
+                {level.name}
+              </h2>
+              <button
+                type="button"
+                class="pill pill-secondary"
+                data-pipeline-close
+              >
+                Close <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+            {level.slug === 'advanced' && (
+              <p class="notice pipeline-panel-notice">
+                <span>
+                  <strong>Local only.</strong> Advanced runs locally on your
+                  machine.{' '}
+                  <a class="underline" href={withBase('/advanced/?view=try')}>
+                    Run Advanced locally
+                  </a>
+                </span>
+              </p>
+            )}
+            <Pipeline info={level} />
+            <button
+              type="button"
+              class="pill pill-secondary pipeline-close-end"
+              data-pipeline-close
+            >
+              Close pipeline <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+        ))}
+        <noscript>
+          <p class="notice mt-8">
+            <span>
+              Opening a pipeline here needs JavaScript. Read each one on its own
+              page:{' '}
+              <a class="underline" href={withBase('/naive/?view=how-it-works')}>
+                Naive
+              </a>
+              ,{' '}
+              <a
+                class="underline"
+                href={withBase('/intermediate/?view=how-it-works')}
+              >
+                Intermediate
+              </a>
+              ,{' '}
+              <a
+                class="underline"
+                href={withBase('/advanced/?view=how-it-works')}
+              >
+                Advanced · Local only
+              </a>
+              .
+            </span>
+          </p>
+        </noscript>
+      </Section>
+      {levels.map((level) => (
+        <KnownLimits info={level} data-explorer-panel={level.slug} hidden />
+      ))}
+      <script is:inline data-astro-rerun>
+        {
+          const root = document.currentScript.parentElement;
+          root.querySelectorAll('[data-explorer-panel]').forEach((panel) => {
+            panel.hidden = panel.dataset.explorerPanel !== root.dataset.open;
+          });
+        }
+      </script>
+    </>
   )}
 </div>

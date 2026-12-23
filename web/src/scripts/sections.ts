@@ -33,33 +33,11 @@ export function mountSections() {
     const reveal = () => {
       if (section.dataset.sectionSeen) return;
       section.dataset.sectionSeen = 'true';
-      delete section.dataset.sectionPending;
       stop();
       if (document.hidden || reduced.matches) return;
       const ease = getComputedStyle(document.documentElement)
         .getPropertyValue('--ease-smooth')
         .trim();
-      const line = section.querySelector<HTMLElement>(':scope > .section-line');
-      const marker = section.querySelector<HTMLElement>(
-        ':scope > .section-content > .section-marker',
-      );
-      if (line)
-        animations.push(
-          line.animate(
-            [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
-            { duration: 650, easing: ease },
-          ),
-        );
-      if (marker)
-        animations.push(
-          marker.animate(
-            [
-              { opacity: 0, transform: 'translateY(8px)' },
-              { opacity: 1, transform: 'none' },
-            ],
-            { duration: 400, delay: 150, easing: ease, fill: 'backwards' },
-          ),
-        );
       const content = section.querySelector<HTMLElement>(
         ':scope > .section-content',
       );
@@ -109,6 +87,8 @@ export function mountSections() {
             lines.push(document.createDocumentFragment());
           else lines.at(-1)!.append(node);
         });
+        // The original line breaks are still here and would add empty lines.
+        heading.replaceChildren();
         lines.forEach((fragment, i) => {
           const line = document.createElement('span');
           line.className = 'section-headline-line';
@@ -148,27 +128,15 @@ export function mountSections() {
         ),
       );
     };
-    try {
-      stop = observeVisibility(section, (visible) => {
-        if (visible) reveal();
-      });
-      if (!section.dataset.sectionSeen) section.dataset.sectionPending = 'true';
-      stops.push(stop);
-    } catch {
-      delete section.dataset.sectionPending;
-    }
+    stop = observeVisibility(section, (visible) => {
+      if (visible) reveal();
+    });
+    stops.push(stop);
   }
-  // Fail open even if a browser creates an observer but never delivers its callback.
-  const failOpen = setTimeout(
-    () => sections.forEach((section) => delete section.dataset.sectionPending),
-    1500,
-  );
   return () => {
-    clearTimeout(failOpen);
     restoreTimers.forEach(clearTimeout);
     headlines.forEach((nodes, heading) => heading.replaceChildren(...nodes));
     stops.forEach((stop) => stop());
     animations.forEach((animation) => animation.cancel());
-    sections.forEach((section) => delete section.dataset.sectionPending);
   };
 }

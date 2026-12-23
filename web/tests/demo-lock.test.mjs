@@ -1,14 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+const root = fileURLToPath(new URL('..', import.meta.url));
+
 for (const locked of [true, false]) {
   test(`demo lock ${locked ? 'replaces' : 'restores'} the live demo for both levels`, async () => {
+    const cacheDir = mkdtempSync(join(tmpdir(), 'rag-ladder-demo-lock-'));
     const server = await createServer({
-      root: fileURLToPath(new URL('..', import.meta.url)),
+      root,
+      cacheDir,
       configFile: false,
       envFile: false,
       logLevel: 'silent',
@@ -37,6 +44,8 @@ for (const locked of [true, false]) {
       throw new Error('The locked view must not request data');
     };
     try {
+      // Sharing the project's cache would break an `npm run dev` that is open meanwhile.
+      assert.ok(!server.config.cacheDir.startsWith(root), 'uses the dev cache');
       const { default: Demo, DEMO_LOCKED } = await server.ssrLoadModule(
         '/src/components/SafeTryDemo.tsx',
       );
@@ -58,6 +67,7 @@ for (const locked of [true, false]) {
     } finally {
       globalThis.fetch = originalFetch;
       await server.close();
+      rmSync(cacheDir, { recursive: true, force: true });
     }
   });
 }

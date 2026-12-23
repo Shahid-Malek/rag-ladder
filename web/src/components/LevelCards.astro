@@ -1,0 +1,31 @@
+---
+import { Maximize2 } from 'lucide-react';
+import { levels } from '@/data/levels';
+---
+
+<div class="level-cards" role="group" aria-label="Pipelines">
+  {levels.map((level) => (
+    <button
+      type="button"
+      class="level-card"
+      data-level-open={level.slug}
+      aria-expanded="false"
+      aria-controls={`${level.slug}-panel`}
+    >
+      <span class="level-card-name">
+        {level.name}
+        {level.slug === 'advanced' && (
+          <small class="local-tag">Local only</small>
+        )}
+      </span>
+      <span class="level-card-summary">{level.summary}</span>
+      <span class="level-card-bottom">
+        <span class="level-card-count">{level.stages.length} stages</span>
+        <span class="level-card-cue">
+          <span class="level-card-cue-text">Open pipeline</span>
+          <Maximize2 size={18} aria-hidden="true" />
+        </span>
+      </span>
+    </button>
+  ))}
+</div>

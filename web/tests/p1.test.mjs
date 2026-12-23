@@ -177,7 +177,40 @@ test('hero keeps its headline, description and four buttons without the extra li
     copy,
     /can only be run locally|STUDENT-NOTES|STEP BY STEP|Explore the (ladder|pipelines)/i,
   );
-  assert.doesNotMatch(hero(), /section-marker/);
+});
+
+test('no page has a section number, small label or divider line', () => {
+  const labels =
+    /THE LADDER|FROM NOTES TO EVIDENCE|CHOOSE A PIPELINE|KNOWN LIMITS|BUILT FROM INSPECTABLE PARTS|THREE APPROACHES, STEP BY STEP|YOUR NOTES, YOUR QUESTIONS|THE COMPARISON|THE SAVED (MEASUREMENTS|EVIDENCE)|TRADE-OFFS YOU CAN INSPECT|LEGAL \/|PRIVACY NOTICE|COOKIES AND STORAGE|PAGE NOT FOUND/;
+  for (const file of htmlFiles) {
+    assert.doesNotMatch(
+      read(file),
+      /section-(line|marker|number)|<p class="eyebrow">(?![^<]*\/ STAGE)/,
+      file,
+    );
+    assert.doesNotMatch(visible(read(file)), labels, file);
+  }
+  for (const file of files.filter((name) => /\.(css|m?js)$/.test(name)))
+    assert.doesNotMatch(read(file), /section-(line|marker|number)/, file);
+  // The real demo is not rendered while it is locked, so check its source.
+  assert.doesNotMatch(
+    readFileSync(
+      new URL('../src/components/TryDemo.tsx', import.meta.url),
+      'utf8',
+    ),
+    /0\d \/ [A-Z]/,
+  );
+});
+
+test('every section has a heading or an accessible name', () => {
+  for (const file of htmlFiles)
+    for (const [section, attributes] of read(file).matchAll(
+      /<section([^>]*)>[\s\S]*?<\/section>/g,
+    ))
+      assert.ok(
+        /aria-label(ledby)?="/.test(attributes) || /<h[12]\b/.test(section),
+        `${file}: unnamed <section${attributes}>`,
+      );
 });
 
 test('significance and speed notes appear on Compare and not on the homepage', () => {
@@ -312,24 +345,36 @@ test('Results is server-rendered with all three levels selected', () => {
   assert.doesNotMatch(page, /Choose a level to see its saved evidence/);
 });
 
-test('Pipeline is server-rendered on Naive only', () => {
+test('Pipeline is server-rendered with nothing open by default', () => {
   const page = read('pipeline/index.html');
-  const pressed = [
-    ...page.matchAll(/data-level-choice="(\w+)" aria-pressed="(\w+)"/g),
-  ].map((match) => match.slice(1));
-  assert.deepEqual(pressed, [
-    ['naive', 'true'],
-    ['intermediate', 'false'],
-    ['advanced', 'false'],
-  ]);
+  const cards = [
+    ...page.matchAll(
+      /<button[^>]*data-level-open="(\w+)"[^>]*>[\s\S]*?<\/button>/g,
+    ),
+  ];
+  assert.deepEqual(
+    cards.map(([, slug]) => slug),
+    ['naive', 'intermediate', 'advanced'],
+  );
+  for (const [html, slug] of cards) {
+    assert.match(html, /aria-expanded="false"/, slug);
+    assert.ok(html.includes(`aria-controls="${slug}-panel"`), slug);
+    assert.ok(page.includes(`id="${slug}-panel"`), slug);
+    assert.doesNotMatch(html, /aria-pressed|selection-check/, slug);
+    const stages = page.match(new RegExp(`id="${slug}-stage-`, 'g')).length;
+    assert.ok(visible(html).includes(`${stages} stages`), slug);
+    assert.match(visible(html), /Open pipeline/, slug);
+  }
+  assert.match(visible(cards[2][0]), /Local only/);
   const panels = [
-    ...page.matchAll(/<div data-explorer-panel="(\w+)"([^>]*)>/g),
-  ].map(([, slug, rest]) => [slug, /\shidden/.test(rest)]);
-  assert.deepEqual(panels, [
-    ['naive', false],
-    ['intermediate', true],
-    ['advanced', true],
-  ]);
+    ...page.matchAll(/<\w+[^>]*data-explorer-panel="\w+"[^>]*>/g),
+  ].map(([tag]) => /\shidden/.test(tag));
+  assert.ok(panels.length >= 3);
+  assert.ok(panels.every(Boolean), 'a pipeline is open by default');
+  // Without JavaScript the page still leads to every walkthrough.
+  const notice = page.match(/<noscript>[\s\S]*?<\/noscript>/g).join('');
+  for (const slug of ['naive', 'intermediate', 'advanced'])
+    assert.ok(notice.includes(`/rag-ladder/${slug}/?view=how-it-works`), slug);
 });
 
 test('nothing shipped talks to the GitHub API or counts stars', () => {
